@@ -36,16 +36,47 @@ function toPgParams(sql: string): string {
   return sql.replace(/\?/g, () => `$${++idx}`);
 }
 
+function getPostgresConnectionString(): string | undefined {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+  ];
+  for (const raw of candidates) {
+    const trimmed = raw?.trim();
+    if (trimmed) return trimmed;
+  }
+  return undefined;
+}
+
+function sanitizePgConnectionString(raw: string): { connectionString: string; isLocal: boolean } {
+  const isLocal = raw.includes("localhost") || raw.includes("127.0.0.1");
+  try {
+    const parsed = new URL(raw);
+    if (!isLocal) {
+      parsed.searchParams.delete("sslmode");
+      parsed.searchParams.delete("uselibpqcompat");
+    }
+    return { connectionString: parsed.toString(), isLocal };
+  } catch {
+    return { connectionString: raw, isLocal };
+  }
+}
+
 let pgPool: Pool | null = null;
 function getPgPool(): Pool {
   if (pgPool) return pgPool;
-  const connectionString = process.env.DATABASE_URL!;
-  const isLocal =
-    connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
+  const raw = getPostgresConnectionString();
+  if (!raw) {
+    throw new Error("PostgreSQL connection string (DATABASE_URL or POSTGRES_URL) is not set.");
+  }
+  const { connectionString, isLocal } = sanitizePgConnectionString(raw);
   pgPool = new Pool({
     connectionString,
     ssl: isLocal ? false : { rejectUnauthorized: false },
     max: 5,
+    connectionTimeoutMillis: 8000,
   });
   return pgPool;
 }
@@ -154,7 +185,13 @@ async function ensureDb(): Promise<DbAdapter> {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    const adapter = process.env.DATABASE_URL ? pgAdapter : sqliteAdapter;
+    const hasPg = Boolean(getPostgresConnectionString());
+    if (!hasPg && process.env.VERCEL) {
+      throw new Error(
+        "Missing DATABASE_URL / POSTGRES_URL environment variable on Vercel."
+      );
+    }
+    const adapter = hasPg ? pgAdapter : sqliteAdapter;
     const idCol = adapter.isPg
       ? "SERIAL PRIMARY KEY"
       : "INTEGER PRIMARY KEY AUTOINCREMENT";
@@ -707,14 +744,45 @@ export async function deleteMediaRecord(id: number): Promise<MediaAsset | null> 
   };
 }
 
+export function getDefaultLandingPageData(): LandingPageData {
+  return {
+    settings: DEFAULT_SETTINGS,
+    slides: DEFAULT_SLIDES.map((s, idx) => ({ id: idx + 1, ...s })),
+    services: DEFAULT_SERVICES.map((s, idx) => ({ id: idx + 1, ...s })),
+    stats: DEFAULT_STATS.map((s, idx) => ({ id: idx + 1, ...s })),
+    portfolio: DEFAULT_PORTFOLIO.map((p, idx) => ({ id: idx + 1, ...p })),
+    team: DEFAULT_TEAM.map((t, idx) => ({ id: idx + 1, ...t })),
+  };
+}
+
+export async function checkDbHealth(): Promise<{ ok: boolean; driver: "postgres" | "sqlite"; error?: string }> {
+  const hasPg = Boolean(getPostgresConnectionString());
+  try {
+    const db = await ensureDb();
+    await db.get("SELECT 1 as ok");
+    return { ok: true, driver: db.isPg ? "postgres" : "sqlite" };
+  } catch (err) {
+    return {
+      ok: false,
+      driver: hasPg ? "postgres" : "sqlite",
+      error: err instanceof Error ? err.message : "Unknown database error",
+    };
+  }
+}
+
 export async function getLandingPageData(): Promise<LandingPageData> {
-  const [settings, slides, services, stats, portfolio, team] = await Promise.all([
-    getSiteSettings(),
-    listSlides(),
-    listServices(),
-    listStats(),
-    listPortfolio(),
-    listTeam(),
-  ]);
-  return { settings, slides, services, stats, portfolio, team };
+  try {
+    const [settings, slides, services, stats, portfolio, team] = await Promise.all([
+      getSiteSettings(),
+      listSlides(),
+      listServices(),
+      listStats(),
+      listPortfolio(),
+      listTeam(),
+    ]);
+    return { settings, slides, services, stats, portfolio, team };
+  } catch (err) {
+    console.error("[db] getLandingPageData failed, falling back to default content:", err);
+    return getDefaultLandingPageData();
+  }
 }
