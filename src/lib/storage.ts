@@ -143,6 +143,13 @@ export async function saveUploadedImage(file: File): Promise<{
   const mimeType = file.type || EXT_TO_MIME[ext] || "application/octet-stream";
   const buffer = Buffer.from(await file.arrayBuffer());
 
+  if (ext === ".svg") {
+    const svgText = buffer.toString("utf8");
+    if (/<script\b|<foreignObject\b|javascript:|on[a-z]+\s*=/i.test(svgText)) {
+      throw new Error("SVG contains disallowed active content.");
+    }
+  }
+
   const supabase = getSupabaseClient();
   if (supabase) {
     await ensurePublicBucket(supabase);

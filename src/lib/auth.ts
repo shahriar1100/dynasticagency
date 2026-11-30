@@ -5,14 +5,33 @@ const COOKIE_NAME = "dynastic_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function getAuthSecret(): string {
-  return process.env.AUTH_SECRET || "dynastic-dev-fallback-secret-change-me";
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set in production.");
+  }
+  return "dynastic-dev-fallback-secret-change-me";
 }
 
-export function getAdminCredentials() {
+export function getAdminCredentials(): { email: string; password: string } | null {
+  const email = process.env.ADMIN_EMAIL?.trim();
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (process.env.NODE_ENV === "production") {
+    if (!email || !password) return null;
+    return { email, password };
+  }
+
   return {
-    email: process.env.ADMIN_EMAIL || "admin@dynastic.agency",
-    password: process.env.ADMIN_PASSWORD || "admin1234",
+    email: email || "admin@dynastic.agency",
+    password: password || "admin1234",
   };
+}
+
+export function verifyPasswordConstantTime(provided: string, expected: string): boolean {
+  const a = crypto.createHash("sha256").update(provided).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
 }
 
 function signPayload(payloadB64: string): string {
@@ -34,7 +53,13 @@ export function verifySessionToken(token: string | undefined): { email: string }
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payloadB64, sig] = parts;
-  const expected = signPayload(payloadB64);
+
+  let expected: string;
+  try {
+    expected = signPayload(payloadB64);
+  } catch {
+    return null;
+  }
 
   const sigBuf = Buffer.from(sig);
   const expectedBuf = Buffer.from(expected);

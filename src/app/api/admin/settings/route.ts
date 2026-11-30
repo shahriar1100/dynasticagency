@@ -4,6 +4,14 @@ import { z } from "zod";
 import { badRequest, requireAdmin } from "@/lib/api-helpers";
 import { getSiteSettings, updateSiteSettings } from "@/lib/db";
 
+const safeHttpUrl = z
+  .string()
+  .max(500)
+  .refine(
+    (val) => val === "" || /^https?:\/\//i.test(val.trim()),
+    "URL must start with http:// or https://"
+  );
+
 const skillSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1).max(80),
@@ -48,9 +56,9 @@ const settingsPatchSchema = z
     contactPhone: z.string().max(60),
     contactEmail: z.string().max(120),
     newsletterDescription: z.string().max(400),
-    facebookUrl: z.string().max(500),
-    linkedinUrl: z.string().max(500),
-    instagramUrl: z.string().max(500),
+    facebookUrl: safeHttpUrl,
+    linkedinUrl: safeHttpUrl,
+    instagramUrl: safeHttpUrl,
     copyrightText: z.string().max(200),
     trackingEnabled: z.boolean(),
     metaPixelId: z.string().max(64),

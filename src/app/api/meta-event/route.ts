@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendMetaCapiEvent } from "@/lib/meta-capi";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const metaEventSchema = z.object({
   eventName: z.enum(["PageView", "Lead", "Contact", "Subscribe", "ViewContent"]),
@@ -12,6 +13,11 @@ const metaEventSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit(`meta-event:${getClientIp(req)}`, 60, 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json({ ok: false, error: "Rate limit exceeded." }, { status: 429 });
+  }
+
   try {
     const parsed = metaEventSchema.safeParse(await req.json());
     if (!parsed.success) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addSubscriber } from "@/lib/db";
 import { sendMetaCapiEvent } from "@/lib/meta-capi";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const newsletterSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -11,6 +12,11 @@ const newsletterSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit(`newsletter:${getClientIp(req)}`, 20, 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Too many requests. Please wait a minute." }, { status: 429 });
+  }
+
   try {
     const parsed = newsletterSchema.safeParse(await req.json());
     if (!parsed.success) {
