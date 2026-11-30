@@ -101,10 +101,10 @@ export function StatsSection({ stats }: StatsSectionProps) {
                 <div className="mb-3">
                   {renderStatIcon(stat.iconName, `h-7 w-7 ${style.iconColor}`)}
                 </div>
-                <div className="text-3xl font-extrabold tracking-tight text-[#0C1844] sm:text-4xl">
+                <div className="text-3xl font-extrabold tracking-tight text-[#0C1844] sm:text-4xl lg:text-[42px]">
                   <AnimatedStatValue value={stat.value} active={visible} />
                 </div>
-                <p className="mt-1.5 text-xs font-medium text-slate-500">
+                <p className="mt-2 text-sm font-medium text-slate-600 sm:text-[15px]">
                   {stat.label}
                 </p>
               </div>

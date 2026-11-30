@@ -31,7 +31,7 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
   return (
     <section className="bg-white py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="mx-auto max-w-3xl text-center text-2xl font-extrabold leading-snug text-[#0C1844] sm:text-[28px]">
+        <h2 className="mx-auto max-w-3xl text-center text-2xl font-extrabold leading-snug text-[#0C1844] sm:text-3xl lg:text-[32px]">
           {heading}
         </h2>
 
@@ -51,8 +51,8 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
                 key={`${slide.id}-${idx}`}
                 className="group overflow-hidden rounded-lg border border-slate-200 bg-slate-900 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
-                <div className="bg-gradient-to-r from-[#246BFD] to-[#1A56DB] px-4 py-2 text-center">
-                  <p className="truncate text-xs font-bold tracking-wide text-white sm:text-sm">
+                <div className="bg-gradient-to-r from-[#246BFD] to-[#1A56DB] px-4 py-2.5 text-center">
+                  <p className="truncate text-sm font-bold tracking-wide text-white sm:text-base">
                     {slide.title}
                   </p>
                 </div>

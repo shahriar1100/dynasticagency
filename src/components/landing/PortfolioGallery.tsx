@@ -23,7 +23,7 @@ export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
     <section id="portfolio" className="bg-white pb-20 pt-4">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-6 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-center gap-7 border-b border-slate-100 pb-3">
           {filterTabs.map((tab) => {
             const isActive = activeCategory === tab;
             return (
@@ -31,7 +31,7 @@ export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
                 key={tab}
                 type="button"
                 onClick={() => setActiveCategory(tab)}
-                className={`relative pb-1 text-xs font-semibold transition sm:text-sm ${
+                className={`relative pb-1 text-sm font-semibold transition sm:text-base ${
                   isActive
                     ? "text-[#1D63FF] after:absolute after:-bottom-3 after:left-0 after:h-0.5 after:w-full after:bg-[#1D63FF]"
                     : "text-slate-500 hover:text-[#0C1844]"
@@ -45,7 +45,7 @@ export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
 
         {/* Grid of Proof Screenshots */}
         {filteredItems.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-400">
+          <p className="py-12 text-center text-base text-slate-400">
             No portfolio items in this category yet.
           </p>
         ) : (
@@ -64,15 +64,15 @@ export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 </div>
-                <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#08184B]/85 via-[#08184B]/20 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#08184B]/85 via-[#08184B]/20 to-transparent p-3.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   <div className="self-end rounded-full bg-white/20 p-1.5 text-white backdrop-blur-sm">
                     <ZoomIn className="h-4 w-4" />
                   </div>
                   <div>
-                    <span className="inline-block rounded bg-[#1D63FF] px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="inline-block rounded bg-[#1D63FF] px-2 py-0.5 text-xs font-semibold text-white">
                       {item.category}
                     </span>
-                    <p className="mt-1 line-clamp-2 text-xs font-bold text-white">
+                    <p className="mt-1.5 line-clamp-2 text-sm font-bold text-white">
                       {item.title}
                     </p>
                   </div>
@@ -93,12 +93,12 @@ export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
             className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D63FF]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1D63FF]">
                   {lightboxItem.category}
                 </span>
-                <h3 className="text-sm font-bold text-[#0C1844]">
+                <h3 className="text-base font-bold text-[#0C1844]">
                   {lightboxItem.title}
                 </h3>
               </div>

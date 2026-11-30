@@ -30,7 +30,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
     <div id="home" className="min-h-screen bg-white text-[#0C1844]">
       {/* 1. Top Announcement Bar */}
       {settings.topBarText && (
-        <div className="bg-[#08174B] px-4 py-2 text-center text-xs font-medium tracking-wide text-blue-100">
+        <div className="bg-[#08174B] px-4 py-2.5 text-center text-xs font-medium tracking-wide text-blue-100 sm:text-sm">
           {settings.topBarText}
         </div>
       )}
@@ -58,12 +58,12 @@ export function LandingPageView({ data }: LandingPageViewProps) {
             )}
           </a>
 
-          <div className="hidden items-center gap-7 md:flex">
+          <div className="hidden items-center gap-8 md:flex">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-xs font-semibold text-slate-600 transition hover:text-[#1D63FF]"
+                className="text-sm font-semibold text-slate-600 transition hover:text-[#1D63FF] lg:text-[15px]"
               >
                 {link.label}
               </a>
@@ -76,7 +76,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
               message={settings.whatsappMsgBookCall}
               label="Book A Call"
               sourceButton="navbar_book_call"
-              className="rounded bg-[#1D63FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+              className="rounded-md bg-[#1D63FF] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
             />
           </div>
 
@@ -118,10 +118,10 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         {/* Hero Grid */}
         <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-12 pt-8 sm:px-6 md:grid-cols-12 md:pb-0 md:pt-10">
           <div className="md:col-span-6 md:pb-16">
-            <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-[#0C1844] sm:text-5xl lg:text-[54px]">
+            <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-[#0C1844] sm:text-5xl lg:text-[56px]">
               {settings.heroTitle}
             </h1>
-            <p className="mt-4 text-sm font-medium text-slate-500 sm:text-base">
+            <p className="mt-4 text-base font-medium text-slate-600 sm:text-lg">
               {settings.heroSubtitle}
             </p>
             <div className="mt-7">
@@ -130,7 +130,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgBookCall}
                 label={settings.heroCtaText}
                 sourceButton="hero_book_1on1_call"
-                className="rounded bg-[#1D63FF] px-6 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700 sm:text-sm"
+                className="rounded-md bg-[#1D63FF] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700 sm:text-base"
               />
             </div>
           </div>
@@ -229,24 +229,24 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
           {/* Right Copy + Skill Progress Bars */}
           <div className="md:col-span-7">
-            <h2 className="text-2xl font-extrabold leading-snug text-[#0C1844] sm:text-3xl">
+            <h2 className="text-2xl font-extrabold leading-snug text-[#0C1844] sm:text-3xl lg:text-4xl">
               {settings.aboutHeading}
             </h2>
-            <p className="mt-3 text-xs font-semibold text-[#1D63FF] sm:text-sm">
+            <p className="mt-3 text-sm font-semibold text-[#1D63FF] sm:text-base">
               {settings.aboutTagline}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-slate-500">
+            <p className="mt-3 text-base leading-relaxed text-slate-600">
               {settings.aboutDescription}
             </p>
 
             <div className="mt-7 space-y-5">
               {settings.skills.map((skill) => (
                 <div key={skill.id}>
-                  <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-[#0C1844]">
+                  <div className="mb-2 flex items-center justify-between text-sm font-bold text-[#0C1844]">
                     <span>{skill.label}</span>
                     <span>{skill.percentage}%</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
                       className="h-full rounded-full bg-[#1D63FF] transition-all duration-700"
                       style={{ width: `${skill.percentage}%` }}
@@ -273,10 +273,10 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         />
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center">
-            <h2 className="text-2xl font-extrabold sm:text-3xl">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">
               {settings.servicesHeading}
             </h2>
-            <p className="mt-2 text-xs text-blue-200/80">
+            <p className="mt-2.5 text-sm text-blue-200/85 sm:text-base">
               {settings.servicesSubheading}
             </p>
           </div>
@@ -292,10 +292,10 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                   iconImageUrl={service.iconImageUrl}
                   title={service.title}
                 />
-                <h3 className="mt-5 text-sm font-bold text-white">
+                <h3 className="mt-5 text-base font-bold text-white sm:text-lg">
                   {service.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-blue-100/70">
+                <p className="mt-2.5 text-sm leading-relaxed text-blue-100/75">
                   {service.description}
                 </p>
               </div>
@@ -308,7 +308,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgContactNow}
                 label={settings.servicesCtaText}
                 sourceButton="services_contact_now"
-                className="rounded border border-white/70 bg-transparent px-5 py-2.5 text-xs font-bold text-white hover:bg-white hover:text-[#1D63FF]"
+                className="rounded-md border border-white/75 bg-transparent px-6 py-3 text-sm font-bold text-white hover:bg-white hover:text-[#1D63FF] sm:text-base"
               />
             </div>
           </div>
@@ -351,10 +351,10 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
         <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6">
           <div className="text-center">
-            <h2 className="text-2xl font-extrabold sm:text-3xl">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">
               {settings.teamHeading}
             </h2>
-            <p className="mt-2 text-xs text-blue-100">
+            <p className="mt-2.5 text-sm text-blue-100 sm:text-base">
               {settings.teamSubheading}
             </p>
           </div>
@@ -363,7 +363,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
             {team.map((member) => (
               <div
                 key={member.id}
-                className="w-full max-w-[260px] overflow-hidden rounded-sm bg-white text-center shadow-xl transition hover:-translate-y-1"
+                className="w-full max-w-[290px] overflow-hidden rounded-sm bg-white text-center shadow-xl transition hover:-translate-y-1"
               >
                 <div className="p-3 pb-0">
                   <div className="aspect-square w-full overflow-hidden bg-slate-100">
@@ -376,11 +376,11 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                     ) : null}
                   </div>
                 </div>
-                <div className="px-4 py-4">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#0C1844]">
+                <div className="px-4 py-5">
+                  <h3 className="text-sm font-extrabold uppercase tracking-wide text-[#0C1844] sm:text-base">
                     {member.name}
                   </h3>
-                  <p className="mt-1 text-[11px] font-medium text-slate-400">
+                  <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
                     {member.role}
                   </p>
                 </div>
@@ -394,20 +394,20 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       <section className="bg-[#08184B] py-16 text-white">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 md:grid-cols-12">
           <div className="md:col-span-7">
-            <h2 className="max-w-xl text-2xl font-extrabold leading-snug sm:text-3xl">
+            <h2 className="max-w-xl text-2xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">
               {settings.bottomCtaHeading}
             </h2>
 
-            <div className="mt-5 space-y-2.5 text-xs text-blue-100/90 sm:text-sm">
+            <div className="mt-5 space-y-3 text-sm text-blue-100/90 sm:text-base">
               {settings.bottomCtaBullet1 && (
                 <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-amber-400" />
                   <span>{settings.bottomCtaBullet1}</span>
                 </div>
               )}
               {settings.bottomCtaBullet2 && (
                 <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
                   <span>{settings.bottomCtaBullet2}</span>
                 </div>
               )}
@@ -419,7 +419,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgLetsTalk}
                 label={settings.bottomCtaButtonText}
                 sourceButton="bottom_cta_lets_talk"
-                className="rounded bg-[#1D63FF] px-6 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:text-sm"
+                className="rounded-md bg-[#1D63FF] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:text-base"
               />
             </div>
           </div>
@@ -441,21 +441,21 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pb-12 sm:px-6 md:grid-cols-3">
           {/* Contact Us */}
           <div>
-            <h3 className="text-sm font-extrabold text-[#0C1844]">Contact Us</h3>
-            <div className="mt-4 space-y-2.5 text-xs text-slate-600">
+            <h3 className="text-base font-extrabold text-[#0C1844]">Contact Us</h3>
+            <div className="mt-4 space-y-2.5 text-sm text-slate-600">
               <p className="font-semibold text-slate-500">Phone Number</p>
               <a
                 href={`tel:${settings.contactPhone}`}
                 className="flex items-center gap-2 font-bold text-[#1D63FF] hover:underline"
               >
-                <Phone className="h-3.5 w-3.5" />
+                <Phone className="h-4 w-4" />
                 <span>{settings.contactPhone}</span>
               </a>
               <a
                 href={`mailto:${settings.contactEmail}`}
                 className="flex items-center gap-2 pt-1 text-slate-600 hover:text-[#1D63FF]"
               >
-                <Mail className="h-3.5 w-3.5" />
+                <Mail className="h-4 w-4" />
                 <span>{settings.contactEmail}</span>
               </a>
             </div>
@@ -463,8 +463,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
           {/* Support */}
           <div>
-            <h3 className="text-sm font-extrabold text-[#0C1844]">Support</h3>
-            <ul className="mt-4 space-y-2.5 text-xs text-slate-500">
+            <h3 className="text-base font-extrabold text-[#0C1844]">Support</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-500">
               <li>
                 <a href="#about" className="hover:text-[#1D63FF]">
                   About Us
@@ -490,13 +490,13 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
           {/* Newsletter */}
           <div>
-            <h3 className="text-sm font-extrabold text-[#0C1844]">Newsletters</h3>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <h3 className="text-base font-extrabold text-[#0C1844]">Newsletters</h3>
+            <p className="mt-3 text-sm leading-relaxed text-slate-500">
               {settings.newsletterDescription}
             </p>
             <NewsletterForm />
 
-            <div className="mt-4 flex items-center gap-3 text-xs text-slate-500">
+            <div className="mt-4 flex items-center gap-3 text-sm text-slate-500">
               <span className="font-semibold text-[#0C1844]">Follow:</span>
               {settings.facebookUrl && (
                 <a
@@ -539,15 +539,15 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         <div className="bg-slate-50 py-4">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
             <span className="w-8" />
-            <p className="text-center text-[11px] text-slate-500">
+            <p className="text-center text-xs text-slate-500 sm:text-sm">
               {settings.copyrightText}
             </p>
             <a
               href="#home"
               aria-label="Scroll to top"
-              className="flex h-7 w-7 items-center justify-center rounded bg-[#08184B] text-white transition hover:bg-[#1D63FF]"
+              className="flex h-8 w-8 items-center justify-center rounded bg-[#08184B] text-white transition hover:bg-[#1D63FF]"
             >
-              <ArrowUp className="h-3.5 w-3.5" />
+              <ArrowUp className="h-4 w-4" />
             </a>
           </div>
         </div>
