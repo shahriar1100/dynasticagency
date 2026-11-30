@@ -78,11 +78,11 @@ export function AdminDashboard({
   const [subscribers, setSubscribers] = useState(initialSubscribers);
   const [media, setMedia] = useState(initialMedia);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<{ msg: string; isError?: boolean } | null>(null);
 
-  function notify(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(""), 3000);
+  function notify(msg: string, isError = false) {
+    setToast({ msg, isError });
+    setTimeout(() => setToast(null), isError ? 6000 : 3500);
   }
 
   async function saveSettings(patch: Partial<SiteSettings>) {
@@ -93,13 +93,22 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
-      const data = (await res.json()) as { settings?: SiteSettings; error?: string };
+      const text = await res.text();
+      let data: { settings?: SiteSettings; error?: string } = {};
+      try {
+        data = JSON.parse(text) as { settings?: SiteSettings; error?: string };
+      } catch {
+        data = { error: `Server error (${res.status}).` };
+      }
       if (!res.ok || !data.settings) {
-        notify(data.error || "Failed to save settings.");
+        notify(data.error || `Failed to save settings (${res.status}).`, true);
         return;
       }
       setSettings(data.settings);
       notify("Saved changes to live site!");
+      router.refresh();
+    } catch {
+      notify("Network error while saving settings.", true);
     } finally {
       setSaving(false);
     }
@@ -156,8 +165,12 @@ export function AdminDashboard({
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#08184B] px-4 py-2.5 text-xs font-bold text-white shadow-xl">
-          {toast}
+        <div
+          className={`fixed bottom-5 right-5 z-50 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xl ${
+            toast.isError ? "bg-red-600" : "bg-emerald-600"
+          }`}
+        >
+          {toast.msg}
         </div>
       )}
 

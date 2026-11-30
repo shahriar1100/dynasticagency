@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
-import { checkDbHealth } from "@/lib/db";
+import { checkDbHealth, getSiteSettings } from "@/lib/db";
+import { checkStorageHealth } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const db = await checkDbHealth();
+  const [db, storage] = await Promise.all([checkDbHealth(), checkStorageHealth()]);
+  let currentLogoUrl: string | null = null;
+  if (db.ok) {
+    try {
+      const settings = await getSiteSettings();
+      currentLogoUrl = settings.logoUrl;
+    } catch {
+      currentLogoUrl = null;
+    }
+  }
+
   const hasPgEnv = Boolean(
     process.env.DATABASE_URL ||
       process.env.POSTGRES_URL ||
@@ -18,8 +29,10 @@ export async function GET() {
 
   return NextResponse.json(
     {
-      ok: db.ok,
+      ok: db.ok && storage.ok,
       db,
+      storage,
+      currentLogoUrl,
       env: {
         hasPgEnv,
         hasSupabaseStorage,

@@ -8,6 +8,7 @@ interface ImageUploadFieldProps {
   label: string;
   value: string;
   onChange: (url: string) => void;
+  onImageCommitted?: (url: string) => void;
   mediaLibrary?: MediaAsset[];
   onMediaUploaded?: (asset: MediaAsset) => void;
   allowClear?: boolean;
@@ -18,6 +19,7 @@ export function ImageUploadField({
   label,
   value,
   onChange,
+  onImageCommitted,
   mediaLibrary = [],
   onMediaUploaded,
   allowClear = false,
@@ -41,12 +43,19 @@ export function ImageUploadField({
         method: "POST",
         body: formData,
       });
-      const data = (await res.json()) as { item?: MediaAsset; error?: string };
+      const text = await res.text();
+      let data: { item?: MediaAsset; error?: string } = {};
+      try {
+        data = JSON.parse(text) as { item?: MediaAsset; error?: string };
+      } catch {
+        data = { error: res.status === 413 ? "File too large (keep under 4 MB)." : `Upload failed (${res.status}).` };
+      }
       if (!res.ok || !data.item) {
-        setError(data.error || "Upload failed.");
+        setError(data.error || `Upload failed (${res.status}).`);
         return;
       }
       onChange(data.item.url);
+      onImageCommitted?.(data.item.url);
       onMediaUploaded?.(data.item);
     } catch {
       setError("Network error during upload.");
@@ -112,7 +121,10 @@ export function ImageUploadField({
             {allowClear && value && (
               <button
                 type="button"
-                onClick={() => onChange("")}
+                onClick={() => {
+                  onChange("");
+                  onImageCommitted?.("");
+                }}
                 className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -151,6 +163,7 @@ export function ImageUploadField({
                   type="button"
                   onClick={() => {
                     onChange(asset.url);
+                    onImageCommitted?.(asset.url);
                     setPickerOpen(false);
                   }}
                   className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-[#1D63FF]"

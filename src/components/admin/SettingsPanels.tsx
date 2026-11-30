@@ -66,6 +66,7 @@ export function BrandWhatsAppPanel({
             label="Brand Logo Image"
             value={settings.logoUrl}
             onChange={(url) => setField("logoUrl", url)}
+            onImageCommitted={(url) => void onSave({ logoUrl: url })}
             mediaLibrary={mediaLibrary}
             onMediaUploaded={onMediaUploaded}
             allowClear
@@ -308,6 +309,7 @@ export function HeroAboutCtaPanel({
               label="Hero Main Person Image"
               value={settings.heroImageUrl}
               onChange={(url) => setField("heroImageUrl", url)}
+              onImageCommitted={(url) => void onSave({ heroImageUrl: url })}
               mediaLibrary={mediaLibrary}
               onMediaUploaded={onMediaUploaded}
               hint="Recommended: Transparent PNG portrait"
@@ -317,6 +319,7 @@ export function HeroAboutCtaPanel({
             label="Floating Badge Top-Left (Optional)"
             value={settings.heroBadgeTopLeftUrl}
             onChange={(url) => setField("heroBadgeTopLeftUrl", url)}
+            onImageCommitted={(url) => void onSave({ heroBadgeTopLeftUrl: url })}
             mediaLibrary={mediaLibrary}
             onMediaUploaded={onMediaUploaded}
             allowClear
@@ -325,6 +328,7 @@ export function HeroAboutCtaPanel({
             label="Floating Badge Top-Right (Optional)"
             value={settings.heroBadgeTopRightUrl}
             onChange={(url) => setField("heroBadgeTopRightUrl", url)}
+            onImageCommitted={(url) => void onSave({ heroBadgeTopRightUrl: url })}
             mediaLibrary={mediaLibrary}
             onMediaUploaded={onMediaUploaded}
             allowClear
@@ -333,6 +337,7 @@ export function HeroAboutCtaPanel({
             label="Floating Badge Bottom-Left (Optional)"
             value={settings.heroBadgeBottomLeftUrl}
             onChange={(url) => setField("heroBadgeBottomLeftUrl", url)}
+            onImageCommitted={(url) => void onSave({ heroBadgeBottomLeftUrl: url })}
             mediaLibrary={mediaLibrary}
             onMediaUploaded={onMediaUploaded}
             allowClear
@@ -341,6 +346,7 @@ export function HeroAboutCtaPanel({
             label="Floating Badge Bottom-Right (Optional)"
             value={settings.heroBadgeBottomRightUrl}
             onChange={(url) => setField("heroBadgeBottomRightUrl", url)}
+            onImageCommitted={(url) => void onSave({ heroBadgeBottomRightUrl: url })}
             mediaLibrary={mediaLibrary}
             onMediaUploaded={onMediaUploaded}
             allowClear
@@ -385,6 +391,7 @@ export function HeroAboutCtaPanel({
             label="About Section Portrait Image"
             value={settings.aboutImageUrl}
             onChange={(url) => setField("aboutImageUrl", url)}
+            onImageCommitted={(url) => void onSave({ aboutImageUrl: url })}
             mediaLibrary={mediaLibrary}
             onMediaUploaded={onMediaUploaded}
           />
@@ -481,6 +488,7 @@ export function HeroAboutCtaPanel({
               label="Bottom CTA Illustration Image"
               value={settings.bottomCtaImageUrl}
               onChange={(url) => setField("bottomCtaImageUrl", url)}
+              onImageCommitted={(url) => void onSave({ bottomCtaImageUrl: url })}
               mediaLibrary={mediaLibrary}
               onMediaUploaded={onMediaUploaded}
             />

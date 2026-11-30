@@ -31,8 +31,8 @@ const ALLOWED_EXTENSIONS = new Set(Object.keys(EXT_TO_MIME));
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
 
 function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) return null;
   return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -45,7 +45,10 @@ async function ensurePublicBucket(supabase: SupabaseClient): Promise<void> {
   if (bucketReadyPromise) return bucketReadyPromise;
 
   bucketReadyPromise = (async () => {
-    const { data } = await supabase.storage.getBucket(BUCKET_NAME);
+    const { data, error: getErr } = await supabase.storage.getBucket(BUCKET_NAME);
+    if (getErr && !getErr.message.toLowerCase().includes("not found")) {
+      throw new Error(`Supabase bucket check error: ${getErr.message}`);
+    }
     if (!data) {
       const { error } = await supabase.storage.createBucket(BUCKET_NAME, {
         public: true,
@@ -61,6 +64,37 @@ async function ensurePublicBucket(supabase: SupabaseClient): Promise<void> {
   });
 
   return bucketReadyPromise;
+}
+
+export async function checkStorageHealth(): Promise<{
+  ok: boolean;
+  driver: "supabase" | "local";
+  bucket?: string;
+  error?: string;
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    if (process.env.VERCEL) {
+      return {
+        ok: false,
+        driver: "local",
+        error: "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing on Vercel.",
+      };
+    }
+    return { ok: true, driver: "local" };
+  }
+
+  try {
+    await ensurePublicBucket(supabase);
+    return { ok: true, driver: "supabase", bucket: BUCKET_NAME };
+  } catch (err) {
+    return {
+      ok: false,
+      driver: "supabase",
+      bucket: BUCKET_NAME,
+      error: err instanceof Error ? err.message : "Unknown storage error",
+    };
+  }
 }
 
 export async function saveUploadedImage(file: File): Promise<{
@@ -111,6 +145,10 @@ export async function saveUploadedImage(file: File): Promise<{
       sizeBytes: file.size,
       url: data.publicUrl,
     };
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error("Supabase Storage env vars are missing on Vercel.");
   }
 
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
