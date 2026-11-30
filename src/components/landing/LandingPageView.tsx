@@ -8,6 +8,7 @@ import { PortfolioGallery } from "./PortfolioGallery";
 import { ServiceIcon } from "./ServiceIcon";
 import { ShowcaseCarousel } from "./ShowcaseCarousel";
 import { StatsSection } from "./StatsSection";
+import { TrackingScripts } from "./TrackingScripts";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 interface LandingPageViewProps {
@@ -28,6 +29,13 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
   return (
     <div id="home" className="min-h-screen bg-white text-[#0C1844]">
+      <TrackingScripts
+        trackingEnabled={settings.trackingEnabled}
+        metaPixelId={settings.metaPixelId}
+        gtmId={settings.gtmId}
+        ga4MeasurementId={settings.ga4MeasurementId}
+      />
+
       {/* 1. Top Announcement Bar */}
       {settings.topBarText && (
         <div className="bg-[#08174B] px-4 py-2.5 text-center text-xs font-medium tracking-wide text-blue-100 sm:text-sm">
@@ -76,6 +84,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
               message={settings.whatsappMsgBookCall}
               label="Book A Call"
               sourceButton="navbar_book_call"
+              trackingEnabled={settings.trackingEnabled}
+              metaEventName={settings.metaWhatsappEvent}
               className="rounded-md bg-[#1D63FF] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
             />
           </div>
@@ -109,6 +119,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgBookCall}
                 label="Book A Call"
                 sourceButton="mobile_book_call"
+                trackingEnabled={settings.trackingEnabled}
+                metaEventName={settings.metaWhatsappEvent}
                 className="mt-2 rounded bg-[#1D63FF] px-4 py-2.5 text-xs font-bold text-white"
               />
             </div>
@@ -130,6 +142,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgBookCall}
                 label={settings.heroCtaText}
                 sourceButton="hero_book_1on1_call"
+                trackingEnabled={settings.trackingEnabled}
+                metaEventName={settings.metaWhatsappEvent}
                 className="rounded-md bg-[#1D63FF] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700 sm:text-base"
               />
             </div>
@@ -308,6 +322,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgContactNow}
                 label={settings.servicesCtaText}
                 sourceButton="services_contact_now"
+                trackingEnabled={settings.trackingEnabled}
+                metaEventName={settings.metaWhatsappEvent}
                 className="rounded-md border border-white/75 bg-transparent px-6 py-3 text-sm font-bold text-white hover:bg-white hover:text-[#1D63FF] sm:text-base"
               />
             </div>
@@ -322,6 +338,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       <PortfolioGallery
         categories={settings.portfolioCategories}
         items={portfolio}
+        trackingEnabled={settings.trackingEnabled}
       />
 
       {/* 8. Meet The Team Members (Vibrant Blue Section) */}
@@ -419,6 +436,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 message={settings.whatsappMsgLetsTalk}
                 label={settings.bottomCtaButtonText}
                 sourceButton="bottom_cta_lets_talk"
+                trackingEnabled={settings.trackingEnabled}
+                metaEventName={settings.metaWhatsappEvent}
                 className="rounded-md bg-[#1D63FF] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:text-base"
               />
             </div>
@@ -494,7 +513,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
             <p className="mt-3 text-sm leading-relaxed text-slate-500">
               {settings.newsletterDescription}
             </p>
-            <NewsletterForm />
+            <NewsletterForm trackingEnabled={settings.trackingEnabled} />
 
             <div className="mt-4 flex items-center gap-3 text-sm text-slate-500">
               <span className="font-semibold text-[#0C1844]">Follow:</span>

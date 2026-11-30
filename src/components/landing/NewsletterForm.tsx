@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 import { Send } from "lucide-react";
+import { generateEventId, getFbclidFromUrl } from "@/lib/client-tracking";
 
-export function NewsletterForm() {
+interface NewsletterFormProps {
+  trackingEnabled?: boolean;
+}
+
+export function NewsletterForm({ trackingEnabled = true }: NewsletterFormProps) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
@@ -14,11 +19,18 @@ export function NewsletterForm() {
     setStatus("loading");
     setFeedback("");
 
+    const eventId = trackingEnabled ? generateEventId() : undefined;
+
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          email,
+          eventId,
+          eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
+          fbclid: getFbclidFromUrl(),
+        }),
       });
       const data = (await res.json()) as { message?: string; error?: string };
       if (!res.ok) {
@@ -26,6 +38,16 @@ export function NewsletterForm() {
         setFeedback(data.error || "Something went wrong.");
         return;
       }
+
+      if (trackingEnabled && eventId && typeof window !== "undefined") {
+        try {
+          window.fbq?.("track", "Subscribe", { content_name: "Footer Newsletter" }, { eventID: eventId });
+          window.gtag?.("event", "generate_lead", { event_label: "Footer Newsletter" });
+        } catch {
+          // Ignore browser tracking blocks
+        }
+      }
+
       setStatus("success");
       setFeedback(data.message || "Subscribed!");
       setEmail("");

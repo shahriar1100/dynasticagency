@@ -59,6 +59,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   linkedinUrl: "https://linkedin.com",
   instagramUrl: "https://instagram.com",
   copyrightText: "Copyright © 2026 Dynastic Agency. All Rights Reserved.",
+  trackingEnabled: true,
+  metaPixelId: "",
+  metaCapiToken: "",
+  metaTestEventCode: "",
+  metaWhatsappEvent: "Lead",
+  gtmId: "",
+  ga4MeasurementId: "",
 };
 
 export const DEFAULT_SLIDES: Omit<ShowcaseSlide, "id">[] = [

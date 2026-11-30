@@ -2,16 +2,33 @@
 
 import { useState } from "react";
 import { X, ZoomIn } from "lucide-react";
+import { trackDualEvent } from "@/lib/client-tracking";
 import type { PortfolioItem } from "@/types/cms";
 
 interface PortfolioGalleryProps {
   categories: string[];
   items: PortfolioItem[];
+  trackingEnabled?: boolean;
 }
 
-export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
+export function PortfolioGallery({
+  categories,
+  items,
+  trackingEnabled = true,
+}: PortfolioGalleryProps) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [lightboxItem, setLightboxItem] = useState<PortfolioItem | null>(null);
+
+  function openLightbox(item: PortfolioItem) {
+    setLightboxItem(item);
+    if (trackingEnabled) {
+      trackDualEvent({
+        eventName: "ViewContent",
+        contentName: item.title,
+        contentCategory: item.category,
+      });
+    }
+  }
 
   const filterTabs = ["All", ...categories];
   const filteredItems =
@@ -54,7 +71,7 @@ export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setLightboxItem(item)}
+                onClick={() => openLightbox(item)}
                 className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">

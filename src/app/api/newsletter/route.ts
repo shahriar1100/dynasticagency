@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addSubscriber } from "@/lib/db";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 const newsletterSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
+  eventId: z.string().max(120).optional(),
+  eventSourceUrl: z.string().max(500).optional(),
+  fbclid: z.string().max(200).optional(),
 });
 
 export async function POST(req: Request) {
@@ -17,6 +21,18 @@ export async function POST(req: Request) {
     }
 
     const result = await addSubscriber(parsed.data.email);
+
+    if (parsed.data.eventId) {
+      void sendMetaCapiEvent({
+        eventName: "Subscribe",
+        eventId: parsed.data.eventId,
+        eventSourceUrl: parsed.data.eventSourceUrl,
+        contentName: "Footer Newsletter",
+        email: parsed.data.email,
+        fbclid: parsed.data.fbclid,
+      });
+    }
+
     return NextResponse.json({
       ok: true,
       alreadySubscribed: !result.created,

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Activity,
   BarChart3,
   Briefcase,
   ExternalLink,
@@ -16,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import type {
+  CapiEventLog,
   ClickSummary,
   LandingPageData,
   MediaAsset,
@@ -30,6 +32,7 @@ import {
   TeamPanel,
 } from "./CollectionsPanels";
 import { BrandWhatsAppPanel, HeroAboutCtaPanel } from "./SettingsPanels";
+import { TrackingPanel } from "./TrackingPanel";
 
 type TabId =
   | "overview"
@@ -39,6 +42,7 @@ type TabId =
   | "services"
   | "portfolio"
   | "team"
+  | "tracking"
   | "media";
 
 interface AdminDashboardProps {
@@ -47,6 +51,7 @@ interface AdminDashboardProps {
   initialSubscribers: NewsletterSubscriber[];
   initialClicks: { total: number; byButton: ClickSummary[] };
   initialMedia: MediaAsset[];
+  initialCapiLogs: CapiEventLog[];
 }
 
 const TABS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -57,6 +62,7 @@ const TABS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ classN
   { id: "services", label: "Services & Stats", icon: Briefcase },
   { id: "portfolio", label: "Portfolio Gallery", icon: BarChart3 },
   { id: "team", label: "Team Members", icon: Users },
+  { id: "tracking", label: "Pixel & CAPI", icon: Activity },
   { id: "media", label: "Media & Subscribers", icon: ImageIcon },
 ];
 
@@ -66,6 +72,7 @@ export function AdminDashboard({
   initialSubscribers,
   initialClicks,
   initialMedia,
+  initialCapiLogs,
 }: AdminDashboardProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -77,6 +84,7 @@ export function AdminDashboard({
   const [team, setTeam] = useState(initialData.team);
   const [subscribers, setSubscribers] = useState(initialSubscribers);
   const [media, setMedia] = useState(initialMedia);
+  const [capiLogs, setCapiLogs] = useState(initialCapiLogs);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ msg: string; isError?: boolean } | null>(null);
 
@@ -333,6 +341,18 @@ export function AdminDashboard({
               onTeamChange={setTeam}
               mediaLibrary={media}
               onMediaUploaded={handleMediaUploaded}
+              notify={notify}
+            />
+          )}
+
+          {activeTab === "tracking" && (
+            <TrackingPanel
+              settings={settings}
+              onChange={setSettings}
+              onSave={saveSettings}
+              saving={saving}
+              logs={capiLogs}
+              onLogsChange={setCapiLogs}
               notify={notify}
             />
           )}

@@ -10,6 +10,7 @@ import {
   DEFAULT_TEAM,
 } from "@/lib/default-content";
 import type {
+  CapiEventLog,
   ClickSummary,
   LandingPageData,
   MediaAsset,
@@ -254,6 +255,15 @@ async function ensureDb(): Promise<DbAdapter> {
         mime_type TEXT NOT NULL,
         size_bytes INTEGER NOT NULL,
         url TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS capi_event_logs (
+        id ${idCol},
+        event_name TEXT NOT NULL,
+        event_id TEXT NOT NULL,
+        status TEXT NOT NULL,
+        http_status INTEGER NOT NULL,
+        detail TEXT NOT NULL,
         created_at TEXT NOT NULL
       )`,
     ];
@@ -770,6 +780,42 @@ export async function checkDbHealth(): Promise<{ ok: boolean; driver: "postgres"
   }
 }
 
+export async function addCapiEventLog(input: Omit<CapiEventLog, "id" | "createdAt">): Promise<void> {
+  const db = await ensureDb();
+  const createdAt = new Date().toISOString();
+  await db.run(
+    "INSERT INTO capi_event_logs (event_name, event_id, status, http_status, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    [input.eventName, input.eventId, input.status, input.httpStatus, input.detail, createdAt]
+  );
+  await db.run(
+    "DELETE FROM capi_event_logs WHERE id NOT IN (SELECT id FROM capi_event_logs ORDER BY id DESC LIMIT 30)"
+  );
+}
+
+export async function listCapiEventLogs(): Promise<CapiEventLog[]> {
+  const db = await ensureDb();
+  const rows = await db.all<{
+    id: number;
+    event_name: string;
+    event_id: string;
+    status: "sent" | "failed";
+    http_status: number;
+    detail: string;
+    created_at: string;
+  }>(
+    "SELECT id, event_name, event_id, status, http_status, detail, created_at FROM capi_event_logs ORDER BY id DESC LIMIT 30"
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    eventName: r.event_name,
+    eventId: r.event_id,
+    status: r.status,
+    httpStatus: r.http_status,
+    detail: r.detail,
+    createdAt: r.created_at,
+  }));
+}
+
 export async function getLandingPageData(): Promise<LandingPageData> {
   try {
     const [settings, slides, services, stats, portfolio, team] = await Promise.all([
@@ -785,4 +831,15 @@ export async function getLandingPageData(): Promise<LandingPageData> {
     console.error("[db] getLandingPageData failed, falling back to default content:", err);
     return getDefaultLandingPageData();
   }
+}
+
+export async function getPublicLandingPageData(): Promise<LandingPageData> {
+  const data = await getLandingPageData();
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      metaCapiToken: "",
+    },
+  };
 }

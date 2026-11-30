@@ -52,6 +52,13 @@ const settingsPatchSchema = z
     linkedinUrl: z.string().max(500),
     instagramUrl: z.string().max(500),
     copyrightText: z.string().max(200),
+    trackingEnabled: z.boolean(),
+    metaPixelId: z.string().max(64),
+    metaCapiToken: z.string().max(500),
+    metaTestEventCode: z.string().max(64),
+    metaWhatsappEvent: z.enum(["Lead", "Contact"]),
+    gtmId: z.string().max(64),
+    ga4MeasurementId: z.string().max(64),
   })
   .partial();
 

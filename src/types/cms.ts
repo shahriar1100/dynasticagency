@@ -45,6 +45,23 @@ export interface SiteSettings {
   linkedinUrl: string;
   instagramUrl: string;
   copyrightText: string;
+  trackingEnabled: boolean;
+  metaPixelId: string;
+  metaCapiToken: string;
+  metaTestEventCode: string;
+  metaWhatsappEvent: "Lead" | "Contact";
+  gtmId: string;
+  ga4MeasurementId: string;
+}
+
+export interface CapiEventLog {
+  id: number;
+  eventName: string;
+  eventId: string;
+  status: "sent" | "failed";
+  httpStatus: number;
+  detail: string;
+  createdAt: string;
 }
 
 export interface ShowcaseSlide {

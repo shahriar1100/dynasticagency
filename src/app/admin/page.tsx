@@ -5,6 +5,7 @@ import {
   checkDbHealth,
   getLandingPageData,
   getWhatsAppClickSummary,
+  listCapiEventLogs,
   listMediaRecords,
   listSubscribers,
 } from "@/lib/db";
@@ -54,11 +55,12 @@ export default async function AdminPage() {
     );
   }
 
-  const [landing, subscribers, clicks, media] = await Promise.all([
+  const [landing, subscribers, clicks, media, capiLogs] = await Promise.all([
     getLandingPageData(),
     listSubscribers(),
     getWhatsAppClickSummary(),
     listMediaRecords(),
+    listCapiEventLogs(),
   ]);
 
   return (
@@ -68,6 +70,7 @@ export default async function AdminPage() {
       initialSubscribers={subscribers}
       initialClicks={clicks}
       initialMedia={media}
+      initialCapiLogs={capiLogs}
     />
   );
 }

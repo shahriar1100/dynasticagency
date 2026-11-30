@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { trackDualEvent } from "@/lib/client-tracking";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface WhatsAppButtonProps {
@@ -8,6 +9,8 @@ interface WhatsAppButtonProps {
   message: string;
   label: string;
   sourceButton: string;
+  trackingEnabled?: boolean;
+  metaEventName?: "Lead" | "Contact";
   className?: string;
 }
 
@@ -16,6 +19,8 @@ export function WhatsAppButton({
   message,
   label,
   sourceButton,
+  trackingEnabled = true,
+  metaEventName = "Lead",
   className = "",
 }: WhatsAppButtonProps) {
   const href = buildWhatsAppUrl(phone, message);
@@ -36,6 +41,14 @@ export function WhatsAppButton({
       }
     } catch {
       // Tracking should never block WhatsApp navigation
+    }
+
+    if (trackingEnabled) {
+      trackDualEvent({
+        eventName: metaEventName,
+        contentName: sourceButton,
+        contentCategory: "WhatsApp CTA",
+      });
     }
   }
 
