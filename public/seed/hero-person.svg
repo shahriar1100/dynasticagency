@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 460">
+  <defs><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient></defs>
+  <rect x="120" y="370" width="180" height="90" rx="20" fill="#1E293B"/>
+  <path d="M105 235 C105 185 315 185 315 235 L335 385 L85 385 Z" fill="url(#shirt)"/>
+  <circle cx="210" cy="125" r="62" fill="#FDBA74"/>
+  <path d="M148 118 C148 65 272 65 272 118 C255 92 165 92 148 118 Z" fill="#334155"/>
+  <circle cx="188" cy="122" r="6" fill="#0F172A"/><circle cx="232" cy="122" r="6" fill="#0F172A"/>
+  <path d="M188 148 Q210 172 232 148" stroke="#7C2D12" stroke-width="5" fill="white" stroke-linecap="round"/>
+  <circle cx="95" cy="250" r="26" fill="#FDBA74"/><circle cx="325" cy="250" r="26" fill="#FDBA74"/>
+  <text x="210" y="430" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#94A3B8">Replace via Admin</text>
+</svg>

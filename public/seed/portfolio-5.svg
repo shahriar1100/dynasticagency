@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+    <rect width="400" height="300" fill="#F8FAFC"/>
+    <rect x="16" y="16" width="368" height="40" rx="8" fill="white" stroke="#E2E8F0"/>
+    <circle cx="36" cy="36" r="8" fill="#1D63FF"/>
+    <text x="54" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0F172A">Ad Manager ROAS Proof #5</text>
+    <rect x="16" y="70" width="112" height="58" rx="8" fill="white" stroke="#E2E8F0"/>
+    <rect x="144" y="70" width="112" height="58" rx="8" fill="white" stroke="#E2E8F0"/>
+    <rect x="272" y="70" width="112" height="58" rx="8" fill="white" stroke="#E2E8F0"/>
+    <text x="30" y="95" font-family="sans-serif" font-size="10" fill="#64748B">Impressions</text>
+    <text x="30" y="116" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0F172A">710K</text>
+    <text x="158" y="95" font-family="sans-serif" font-size="10" fill="#64748B">Conversions</text>
+    <text x="158" y="116" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1D63FF">+190%</text>
+    <text x="286" y="95" font-family="sans-serif" font-size="10" fill="#64748B">ROAS</text>
+    <text x="286" y="116" font-family="sans-serif" font-size="15" font-weight="bold" fill="#10B981">4.7x</text>
+    <rect x="16" y="142" width="368" height="142" rx="8" fill="white" stroke="#E2E8F0"/>
+    <path d="M32 255 L95 225 L155 235 L220 190 L285 200 L365 158" fill="none" stroke="#1D63FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>

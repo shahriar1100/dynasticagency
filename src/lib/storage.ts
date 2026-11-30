@@ -1,0 +1,153 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+export const UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
+const BUCKET_NAME = process.env.SUPABASE_STORAGE_BUCKET || "media";
+
+const ALLOWED_MIME_TYPES = new Map<string, string>([
+  ["image/jpeg", ".jpg"],
+  ["image/jpg", ".jpg"],
+  ["image/png", ".png"],
+  ["image/webp", ".webp"],
+  ["image/gif", ".gif"],
+  ["image/svg+xml", ".svg"],
+  ["image/avif", ".avif"],
+]);
+
+const EXT_TO_MIME: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".avif": "image/avif",
+};
+
+const ALLOWED_EXTENSIONS = new Set(Object.keys(EXT_TO_MIME));
+
+export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
+
+function getSupabaseClient(): SupabaseClient | null {
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return null;
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+let bucketReadyPromise: Promise<void> | null = null;
+
+async function ensurePublicBucket(supabase: SupabaseClient): Promise<void> {
+  if (bucketReadyPromise) return bucketReadyPromise;
+
+  bucketReadyPromise = (async () => {
+    const { data } = await supabase.storage.getBucket(BUCKET_NAME);
+    if (!data) {
+      const { error } = await supabase.storage.createBucket(BUCKET_NAME, {
+        public: true,
+        fileSizeLimit: MAX_UPLOAD_BYTES,
+      });
+      if (error && !error.message.toLowerCase().includes("already exists")) {
+        throw new Error(`Supabase bucket error: ${error.message}`);
+      }
+    }
+  })().catch((err) => {
+    bucketReadyPromise = null;
+    throw err;
+  });
+
+  return bucketReadyPromise;
+}
+
+export async function saveUploadedImage(file: File): Promise<{
+  filename: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+}> {
+  const rawExt = path.extname(file.name).toLowerCase();
+  const ext =
+    ALLOWED_MIME_TYPES.get(file.type.toLowerCase()) ??
+    (ALLOWED_EXTENSIONS.has(rawExt) ? (rawExt === ".jpeg" ? ".jpg" : rawExt) : undefined);
+
+  if (!ext) {
+    throw new Error("Unsupported image format. Use JPG, PNG, WebP, GIF, AVIF, or SVG.");
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Image exceeds 8 MB maximum size.");
+  }
+
+  const safeSlug =
+    file.name
+      .replace(/\.[^/.]+$/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, "-")
+      .slice(0, 32) || "image";
+  const filename = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}-${safeSlug}${ext}`;
+  const mimeType = file.type || EXT_TO_MIME[ext] || "application/octet-stream";
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    await ensurePublicBucket(supabase);
+    const { error } = await supabase.storage.from(BUCKET_NAME).upload(filename, buffer, {
+      contentType: mimeType,
+      cacheControl: "31536000",
+      upsert: false,
+    });
+    if (error) {
+      throw new Error(`Supabase upload failed: ${error.message}`);
+    }
+    const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filename);
+    return {
+      filename,
+      originalName: file.name,
+      mimeType,
+      sizeBytes: file.size,
+      url: data.publicUrl,
+    };
+  }
+
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  fs.writeFileSync(path.join(UPLOAD_DIR, filename), buffer);
+
+  return {
+    filename,
+    originalName: file.name,
+    mimeType,
+    sizeBytes: file.size,
+    url: `/api/media/${filename}`,
+  };
+}
+
+export function readUploadedImage(filename: string): { buffer: Buffer; mimeType: string } | null {
+  if (!/^[a-zA-Z0-9._-]+$/.test(filename)) return null;
+  const fullPath = path.join(UPLOAD_DIR, filename);
+  if (!fs.existsSync(fullPath)) return null;
+
+  const ext = path.extname(filename).toLowerCase();
+  return {
+    buffer: fs.readFileSync(fullPath),
+    mimeType: EXT_TO_MIME[ext] ?? "application/octet-stream",
+  };
+}
+
+export async function removeUploadedImage(filename: string): Promise<void> {
+  if (!/^[a-zA-Z0-9._-]+$/.test(filename)) return;
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    await supabase.storage.from(BUCKET_NAME).remove([filename]);
+    return;
+  }
+
+  const fullPath = path.join(UPLOAD_DIR, filename);
+  if (fs.existsSync(fullPath)) {
+    fs.unlinkSync(fullPath);
+  }
+}

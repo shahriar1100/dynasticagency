@@ -1,0 +1,126 @@
+"use client";
+
+import { useState } from "react";
+import { X, ZoomIn } from "lucide-react";
+import type { PortfolioItem } from "@/types/cms";
+
+interface PortfolioGalleryProps {
+  categories: string[];
+  items: PortfolioItem[];
+}
+
+export function PortfolioGallery({ categories, items }: PortfolioGalleryProps) {
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [lightboxItem, setLightboxItem] = useState<PortfolioItem | null>(null);
+
+  const filterTabs = ["All", ...categories];
+  const filteredItems =
+    activeCategory === "All"
+      ? items
+      : items.filter((item) => item.category === activeCategory);
+
+  return (
+    <section id="portfolio" className="bg-white pb-20 pt-4">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Filter Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-6 border-b border-slate-100 pb-3">
+          {filterTabs.map((tab) => {
+            const isActive = activeCategory === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveCategory(tab)}
+                className={`relative pb-1 text-xs font-semibold transition sm:text-sm ${
+                  isActive
+                    ? "text-[#1D63FF] after:absolute after:-bottom-3 after:left-0 after:h-0.5 after:w-full after:bg-[#1D63FF]"
+                    : "text-slate-500 hover:text-[#0C1844]"
+                }`}
+              >
+                {tab}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Grid of Proof Screenshots */}
+        {filteredItems.length === 0 ? (
+          <p className="py-12 text-center text-sm text-slate-400">
+            No portfolio items in this category yet.
+          </p>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+            {filteredItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLightboxItem(item)}
+                className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#08184B]/85 via-[#08184B]/20 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  <div className="self-end rounded-full bg-white/20 p-1.5 text-white backdrop-blur-sm">
+                    <ZoomIn className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <span className="inline-block rounded bg-[#1D63FF] px-2 py-0.5 text-[10px] font-semibold text-white">
+                      {item.category}
+                    </span>
+                    <p className="mt-1 line-clamp-2 text-xs font-bold text-white">
+                      {item.title}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Lightbox Modal */}
+      {lightboxItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxItem(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D63FF]">
+                  {lightboxItem.category}
+                </span>
+                <h3 className="text-sm font-bold text-[#0C1844]">
+                  {lightboxItem.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxItem(null)}
+                aria-label="Close preview"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex max-h-[75vh] items-center justify-center bg-slate-950 p-2">
+              <img
+                src={lightboxItem.imageUrl}
+                alt={lightboxItem.title}
+                className="max-h-[72vh] w-auto rounded object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
