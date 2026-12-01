@@ -7,6 +7,7 @@ import {
   BarChart3,
   Briefcase,
   ExternalLink,
+  Globe,
   ImageIcon,
   Layers,
   LayoutDashboard,
@@ -33,6 +34,7 @@ import {
 } from "./CollectionsPanels";
 import { BrandWhatsAppPanel, HeroAboutCtaPanel } from "./SettingsPanels";
 import { TrackingPanel } from "./TrackingPanel";
+import { WebsitesPanel } from "./WebsitesPanel";
 
 type TabId =
   | "overview"
@@ -41,6 +43,7 @@ type TabId =
   | "slides"
   | "services"
   | "portfolio"
+  | "websites"
   | "team"
   | "tracking"
   | "media";
@@ -61,6 +64,7 @@ const TABS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ classN
   { id: "slides", label: "Project Slider", icon: Layers },
   { id: "services", label: "Services & Stats", icon: Briefcase },
   { id: "portfolio", label: "Portfolio Gallery", icon: BarChart3 },
+  { id: "websites", label: "Live Websites", icon: Globe },
   { id: "team", label: "Team Members", icon: Users },
   { id: "tracking", label: "Pixel & CAPI", icon: Activity },
   { id: "media", label: "Media & Subscribers", icon: ImageIcon },
@@ -81,6 +85,7 @@ export function AdminDashboard({
   const [services, setServices] = useState(initialData.services);
   const [stats, setStats] = useState(initialData.stats);
   const [portfolio, setPortfolio] = useState(initialData.portfolio);
+  const [websites, setWebsites] = useState(initialData.websites);
   const [team, setTeam] = useState(initialData.team);
   const [subscribers, setSubscribers] = useState(initialSubscribers);
   const [media, setMedia] = useState(initialMedia);
@@ -326,6 +331,19 @@ export function AdminDashboard({
               onSaveSettings={saveSettings}
               items={portfolio}
               onItemsChange={setPortfolio}
+              mediaLibrary={media}
+              onMediaUploaded={handleMediaUploaded}
+              notify={notify}
+            />
+          )}
+
+          {activeTab === "websites" && (
+            <WebsitesPanel
+              settings={settings}
+              onSettingsChange={setSettings}
+              onSaveSettings={saveSettings}
+              websites={websites}
+              onWebsitesChange={setWebsites}
               mediaLibrary={media}
               onMediaUploaded={handleMediaUploaded}
               notify={notify}

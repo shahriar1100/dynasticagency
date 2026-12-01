@@ -67,6 +67,9 @@ const settingsPatchSchema = z
     metaWhatsappEvent: z.enum(["Lead", "Contact"]),
     gtmId: z.string().max(64),
     ga4MeasurementId: z.string().max(64),
+    websitesEnabled: z.boolean(),
+    websitesHeading: z.string().min(1).max(160),
+    websitesSubheading: z.string().max(240),
   })
   .partial();
 

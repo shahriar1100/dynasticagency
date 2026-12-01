@@ -5,6 +5,7 @@ import type {
   SiteSettings,
   StatItem,
   TeamMember,
+  WebsiteShowcaseItem,
 } from "@/types/cms";
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -66,6 +67,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   metaWhatsappEvent: "Lead",
   gtmId: "",
   ga4MeasurementId: "",
+  websitesEnabled: true,
+  websitesHeading: "Websites We've Built",
+  websitesSubheading:
+    "Explore our custom-designed, high-converting websites and click Live Preview to test them in action.",
 };
 
 export const DEFAULT_SLIDES: Omit<ShowcaseSlide, "id">[] = [
@@ -244,5 +249,41 @@ export const DEFAULT_TEAM: Omit<TeamMember, "id">[] = [
     role: "YouTube SEO & Ads Strategist",
     imageUrl: "/seed/team-2.svg",
     sortOrder: 2,
+  },
+];
+
+export const DEFAULT_WEBSITES: Omit<WebsiteShowcaseItem, "id">[] = [
+  {
+    title: "Apex Coaching Funnel",
+    category: "Coaching & Lead Gen",
+    description:
+      "High-converting Next.js landing page with instant booking and automated Meta CAPI tracking.",
+    thumbnailUrl: "/seed/website-1.svg",
+    liveUrl: "https://example.com",
+    buttonText: "Live Preview",
+    openMode: "modal",
+    sortOrder: 1,
+  },
+  {
+    title: "LuxeSkin E-Commerce",
+    category: "E-Commerce Store",
+    description:
+      "Fast mobile-first online store engineered for paid social traffic and 4.2% checkout conversion.",
+    thumbnailUrl: "/seed/website-2.svg",
+    liveUrl: "https://example.com",
+    buttonText: "Live Preview",
+    openMode: "modal",
+    sortOrder: 2,
+  },
+  {
+    title: "ScaleUp SaaS Platform",
+    category: "SaaS & Web App",
+    description:
+      "Modern product showcase with interactive pricing, analytics dashboard preview, and lead capture.",
+    thumbnailUrl: "/seed/website-3.svg",
+    liveUrl: "https://example.com",
+    buttonText: "Live Preview",
+    openMode: "modal",
+    sortOrder: 3,
   },
 ];

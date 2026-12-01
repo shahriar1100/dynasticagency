@@ -8,6 +8,7 @@ import {
   DEFAULT_SLIDES,
   DEFAULT_STATS,
   DEFAULT_TEAM,
+  DEFAULT_WEBSITES,
 } from "@/lib/default-content";
 import type {
   CapiEventLog,
@@ -21,6 +22,7 @@ import type {
   SiteSettings,
   StatItem,
   TeamMember,
+  WebsiteShowcaseItem,
 } from "@/types/cms";
 
 interface DbAdapter {
@@ -266,6 +268,17 @@ async function ensureDb(): Promise<DbAdapter> {
         detail TEXT NOT NULL,
         created_at TEXT NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS website_projects (
+        id ${idCol},
+        title TEXT NOT NULL,
+        category TEXT NOT NULL,
+        description TEXT NOT NULL,
+        thumbnail_url TEXT NOT NULL,
+        live_url TEXT NOT NULL,
+        button_text TEXT NOT NULL DEFAULT 'Live Preview',
+        open_mode TEXT NOT NULL DEFAULT 'modal',
+        sort_order INTEGER NOT NULL DEFAULT 0
+      )`,
     ];
 
     for (const stmt of statements) {
@@ -352,6 +365,28 @@ async function seedInitialData(db: DbAdapter): Promise<void> {
       await db.run(
         "INSERT INTO team_members (name, role, image_url, sort_order) VALUES (?, ?, ?, ?)",
         [tm.name, tm.role, tm.imageUrl, tm.sortOrder]
+      );
+    }
+  }
+
+  const websiteCount = Number(
+    (await db.get<{ cnt: number | string }>("SELECT COUNT(*) as cnt FROM website_projects"))?.cnt ??
+      0
+  );
+  if (websiteCount === 0) {
+    for (const w of DEFAULT_WEBSITES) {
+      await db.run(
+        "INSERT INTO website_projects (title, category, description, thumbnail_url, live_url, button_text, open_mode, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+          w.title,
+          w.category,
+          w.description,
+          w.thumbnailUrl,
+          w.liveUrl,
+          w.buttonText,
+          w.openMode,
+          w.sortOrder,
+        ]
       );
     }
   }
@@ -761,8 +796,97 @@ export function getDefaultLandingPageData(): LandingPageData {
     services: DEFAULT_SERVICES.map((s, idx) => ({ id: idx + 1, ...s })),
     stats: DEFAULT_STATS.map((s, idx) => ({ id: idx + 1, ...s })),
     portfolio: DEFAULT_PORTFOLIO.map((p, idx) => ({ id: idx + 1, ...p })),
+    websites: DEFAULT_WEBSITES.map((w, idx) => ({ id: idx + 1, ...w })),
     team: DEFAULT_TEAM.map((t, idx) => ({ id: idx + 1, ...t })),
   };
+}
+
+export async function listWebsites(): Promise<WebsiteShowcaseItem[]> {
+  const db = await ensureDb();
+  const rows = await db.all<{
+    id: number;
+    title: string;
+    category: string;
+    description: string;
+    thumbnail_url: string;
+    live_url: string;
+    button_text: string;
+    open_mode: "modal" | "new_tab";
+    sort_order: number;
+  }>(
+    "SELECT id, title, category, description, thumbnail_url, live_url, button_text, open_mode, sort_order FROM website_projects ORDER BY sort_order ASC, id DESC"
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    category: r.category,
+    description: r.description,
+    thumbnailUrl: r.thumbnail_url,
+    liveUrl: r.live_url,
+    buttonText: r.button_text,
+    openMode: r.open_mode === "new_tab" ? "new_tab" : "modal",
+    sortOrder: r.sort_order,
+  }));
+}
+
+export async function createWebsiteProject(
+  input: Omit<WebsiteShowcaseItem, "id">
+): Promise<WebsiteShowcaseItem> {
+  const db = await ensureDb();
+  const id = await db.insert(
+    "INSERT INTO website_projects (title, category, description, thumbnail_url, live_url, button_text, open_mode, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    [
+      input.title,
+      input.category,
+      input.description,
+      input.thumbnailUrl,
+      input.liveUrl,
+      input.buttonText,
+      input.openMode,
+      input.sortOrder,
+    ]
+  );
+  return { id, ...input };
+}
+
+export async function updateWebsiteProject(
+  id: number,
+  input: Partial<Omit<WebsiteShowcaseItem, "id">>
+): Promise<void> {
+  const db = await ensureDb();
+  const current = await db.get<{
+    title: string;
+    category: string;
+    description: string;
+    thumbnail_url: string;
+    live_url: string;
+    button_text: string;
+    open_mode: "modal" | "new_tab";
+    sort_order: number;
+  }>(
+    "SELECT title, category, description, thumbnail_url, live_url, button_text, open_mode, sort_order FROM website_projects WHERE id = ?",
+    [id]
+  );
+  if (!current) return;
+  await db.run(
+    "UPDATE website_projects SET title = ?, category = ?, description = ?, thumbnail_url = ?, live_url = ?, button_text = ?, open_mode = ?, sort_order = ? WHERE id = ?",
+    [
+      input.title ?? current.title,
+      input.category ?? current.category,
+      input.description ?? current.description,
+      input.thumbnailUrl ?? current.thumbnail_url,
+      input.liveUrl ?? current.live_url,
+      input.buttonText ?? current.button_text,
+      input.openMode ?? current.open_mode,
+      input.sortOrder ?? current.sort_order,
+      id,
+    ]
+  );
+}
+
+export async function deleteWebsiteProject(id: number): Promise<void> {
+  const db = await ensureDb();
+  await db.run("DELETE FROM website_projects WHERE id = ?", [id]);
 }
 
 export async function checkDbHealth(): Promise<{ ok: boolean; driver: "postgres" | "sqlite"; error?: string }> {
@@ -818,15 +942,16 @@ export async function listCapiEventLogs(): Promise<CapiEventLog[]> {
 
 export async function getLandingPageData(): Promise<LandingPageData> {
   try {
-    const [settings, slides, services, stats, portfolio, team] = await Promise.all([
+    const [settings, slides, services, stats, portfolio, websites, team] = await Promise.all([
       getSiteSettings(),
       listSlides(),
       listServices(),
       listStats(),
       listPortfolio(),
+      listWebsites(),
       listTeam(),
     ]);
-    return { settings, slides, services, stats, portfolio, team };
+    return { settings, slides, services, stats, portfolio, websites, team };
   } catch (err) {
     console.error("[db] getLandingPageData failed, falling back to default content:", err);
     return getDefaultLandingPageData();

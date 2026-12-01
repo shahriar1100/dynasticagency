@@ -52,6 +52,21 @@ export interface SiteSettings {
   metaWhatsappEvent: "Lead" | "Contact";
   gtmId: string;
   ga4MeasurementId: string;
+  websitesEnabled: boolean;
+  websitesHeading: string;
+  websitesSubheading: string;
+}
+
+export interface WebsiteShowcaseItem {
+  id: number;
+  title: string;
+  category: string;
+  description: string;
+  thumbnailUrl: string;
+  liveUrl: string;
+  buttonText: string;
+  openMode: "modal" | "new_tab";
+  sortOrder: number;
 }
 
 export interface CapiEventLog {
@@ -132,5 +147,6 @@ export interface LandingPageData {
   services: ServiceItem[];
   stats: StatItem[];
   portfolio: PortfolioItem[];
+  websites: WebsiteShowcaseItem[];
   team: TeamMember[];
 }

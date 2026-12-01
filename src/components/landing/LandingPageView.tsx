@@ -9,6 +9,7 @@ import { ServiceIcon } from "./ServiceIcon";
 import { ShowcaseCarousel } from "./ShowcaseCarousel";
 import { StatsSection } from "./StatsSection";
 import { TrackingScripts } from "./TrackingScripts";
+import { WebsiteShowcase } from "./WebsiteShowcase";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 interface LandingPageViewProps {
@@ -16,12 +17,14 @@ interface LandingPageViewProps {
 }
 
 export function LandingPageView({ data }: LandingPageViewProps) {
-  const { settings, slides, services, stats, portfolio, team } = data;
+  const { settings, slides, services, stats, portfolio, websites, team } = data;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const showWebsites = settings.websitesEnabled && websites.length > 0;
   const navLinks = [
     { label: "Home", href: "#home" },
     { label: "Portfolio", href: "#portfolio" },
+    ...(showWebsites ? [{ label: "Websites", href: "#websites" }] : []),
     { label: "About", href: "#about" },
     { label: "Services", href: "#services" },
     { label: "Team", href: "#team" },
@@ -338,6 +341,15 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       <PortfolioGallery
         categories={settings.portfolioCategories}
         items={portfolio}
+        trackingEnabled={settings.trackingEnabled}
+      />
+
+      {/* 7.5 Built Websites Live Preview Showcase */}
+      <WebsiteShowcase
+        enabled={settings.websitesEnabled}
+        heading={settings.websitesHeading}
+        subheading={settings.websitesSubheading}
+        websites={websites}
         trackingEnabled={settings.trackingEnabled}
       />
 
