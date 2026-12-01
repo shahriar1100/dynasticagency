@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ShowcaseSlide } from "@/types/cms";
 
@@ -11,6 +11,7 @@ interface ShowcaseCarouselProps {
 
 export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
   const [startIndex, setStartIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   if (slides.length === 0) return null;
 
@@ -28,50 +29,80 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
     setStartIndex((prev) => (prev + 1) % slides.length);
   }
 
+  function handleTouchStart(e: React.TouchEvent) {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = touchStartX.current - endX;
+    touchStartX.current = null;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) handleNext();
+      else handlePrev();
+    }
+  }
+
   return (
-    <section className="bg-white py-16 md:py-20">
+    <section className="overflow-hidden bg-white py-12 sm:py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="mx-auto max-w-3xl text-center text-2xl font-extrabold leading-snug text-[#0C1844] sm:text-3xl lg:text-[32px]">
+        <h2 className="mx-auto max-w-3xl text-center text-xl font-extrabold leading-snug text-[#0C1844] sm:text-3xl lg:text-[32px]">
           {heading}
         </h2>
 
-        <div className="relative mt-10">
+        <div
+          className="relative mt-8 sm:mt-10 sm:px-6 lg:px-5"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Previous project"
-            className="absolute -left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white sm:-left-4"
+            className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white sm:left-0"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {visibleSlides.map((slide, idx) => (
-              <div
-                key={`${slide.id}-${idx}`}
-                className="group overflow-hidden rounded-lg border border-slate-200 bg-slate-900 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="bg-gradient-to-r from-[#246BFD] to-[#1A56DB] px-4 py-2.5 text-center">
-                  <p className="truncate text-sm font-bold tracking-wide text-white sm:text-base">
-                    {slide.title}
-                  </p>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleSlides.map((slide, idx) => {
+              const visibilityClass =
+                idx === 1
+                  ? "hidden sm:block"
+                  : idx === 2
+                    ? "hidden lg:block"
+                    : "block";
+
+              return (
+                <div
+                  key={`${slide.id}-${idx}`}
+                  className={`${visibilityClass} group overflow-hidden rounded-lg border border-slate-200 bg-slate-900 shadow-sm transition hover:-translate-y-1 hover:shadow-lg`}
+                >
+                  <div className="bg-gradient-to-r from-[#246BFD] to-[#1A56DB] px-4 py-2.5 text-center">
+                    <p className="truncate text-sm font-bold tracking-wide text-white sm:text-base">
+                      {slide.title}
+                    </p>
+                  </div>
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                    {slide.imageUrl ? (
+                      <img
+                        src={slide.imageUrl}
+                        alt={slide.title}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    ) : null}
+                  </div>
                 </div>
-                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                  <img
-                    src={slide.imageUrl}
-                    alt={slide.title}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <button
             type="button"
             onClick={handleNext}
             aria-label="Next project"
-            className="absolute -right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white sm:-right-4"
+            className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white sm:right-0"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

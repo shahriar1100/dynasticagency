@@ -40,7 +40,7 @@ export function PortfolioGallery({
     <section id="portfolio" className="bg-white pb-20 pt-4">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-7 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-slate-100 pb-3 sm:gap-7">
           {filterTabs.map((tab) => {
             const isActive = activeCategory === tab;
             return (
@@ -66,7 +66,7 @@ export function PortfolioGallery({
             No portfolio items in this category yet.
           </p>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {filteredItems.map((item) => (
               <button
                 key={item.id}
@@ -75,13 +75,15 @@ export function PortfolioGallery({
                 className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  ) : null}
                 </div>
-                <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#08184B]/85 via-[#08184B]/20 to-transparent p-3.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#08184B]/85 via-[#08184B]/20 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:p-3.5">
                   <div className="self-end rounded-full bg-white/20 p-1.5 text-white backdrop-blur-sm">
                     <ZoomIn className="h-4 w-4" />
                   </div>
