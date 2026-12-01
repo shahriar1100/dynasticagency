@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUp, CheckCircle2, Facebook, Instagram, Linkedin, Mail, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import type { LandingPageData } from "@/types/cms";
 import { NewsletterForm } from "./NewsletterForm";
@@ -19,14 +19,22 @@ interface LandingPageViewProps {
 export function LandingPageView({ data }: LandingPageViewProps) {
   const { settings, slides, services, stats, portfolio, websites, team } = data;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const showWebsites = settings.websitesEnabled && websites.length > 0;
   const navLinks = [
     { label: "Home", href: "#home" },
-    { label: "Portfolio", href: "#portfolio" },
-    ...(showWebsites ? [{ label: "Websites", href: "#websites" }] : []),
     { label: "About", href: "#about" },
     { label: "Services", href: "#services" },
+    ...(showWebsites ? [{ label: "Websites", href: "#websites" }] : []),
+    { label: "Portfolio", href: "#portfolio" },
     { label: "Team", href: "#team" },
   ];
 
@@ -41,7 +49,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
   );
 
   return (
-    <div id="home" className="min-h-screen overflow-x-hidden bg-white text-[#0C1844]">
+    <div id="home" className="min-h-screen overflow-x-clip bg-white text-[#0C1844]">
       <TrackingScripts
         trackingEnabled={settings.trackingEnabled}
         metaPixelId={settings.metaPixelId}
@@ -56,14 +64,15 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         </div>
       )}
 
-      {/* 2. Navbar + Hero Section */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-[#EAF1FF] via-[#F4F7FF] to-[#E5EEFF]">
-        {/* Soft Ambient Blobs */}
-        <div className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-blue-300/25 blur-3xl" />
-        <div className="pointer-events-none absolute left-1/3 top-24 h-72 w-72 rounded-full bg-amber-200/35 blur-3xl" />
-
-        {/* Navigation */}
-        <nav className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      {/* 2. Sticky Navbar */}
+      <div
+        className={`sticky top-0 z-40 transition-all duration-200 ${
+          scrolled
+            ? "border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md"
+            : "bg-[#EDF3FF]/95 backdrop-blur-sm"
+        }`}
+      >
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <a href="#home" className="flex items-center gap-2.5">
             {settings.logoUrl ? (
               <img
@@ -115,7 +124,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="relative z-20 border-t border-blue-100 bg-white/95 px-4 py-4 backdrop-blur md:hidden">
+          <div className="border-t border-blue-100 bg-white/95 px-4 py-4 backdrop-blur md:hidden">
             <div className="flex flex-col gap-3">
               {navLinks.map((link) => (
                 <a
@@ -139,6 +148,13 @@ export function LandingPageView({ data }: LandingPageViewProps) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Hero Section */}
+      <header className="relative overflow-hidden bg-gradient-to-br from-[#EAF1FF] via-[#F4F7FF] to-[#E5EEFF]">
+        {/* Soft Ambient Blobs */}
+        <div className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-blue-300/25 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 top-24 h-72 w-72 rounded-full bg-amber-200/35 blur-3xl" />
 
         {/* Hero Grid */}
         <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pb-10 pt-6 sm:px-6 md:grid-cols-12 md:gap-10 md:pb-0 md:pt-10">
@@ -217,7 +233,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       <ShowcaseCarousel heading={settings.showcaseHeading} slides={slides} />
 
       {/* 4. About / 360° Social Media Campaigns Section */}
-      <section id="about" className="overflow-hidden bg-white py-12 md:py-20">
+      <section id="about" className="scroll-mt-20 overflow-hidden bg-white py-12 md:py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 md:grid-cols-12 md:gap-12">
           {/* Left Portrait + Floating 3D Geometric Shapes */}
           <div className="relative mx-auto flex w-full max-w-[340px] items-center justify-center md:col-span-5 md:max-w-none">
@@ -291,7 +307,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       {/* 5. Services We Provide (Deep Navy Grid) */}
       <section
         id="services"
-        className="relative overflow-hidden bg-[#08184B] py-20 text-white"
+        className="relative scroll-mt-20 overflow-hidden bg-[#08184B] py-20 text-white"
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -363,7 +379,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       {/* 8. Meet The Team Members (Vibrant Blue Section) */}
       <section
         id="team"
-        className="relative overflow-hidden bg-gradient-to-br from-[#1662FF] via-[#1C6FFF] to-[#237CFF] py-20 text-white"
+        className="relative scroll-mt-20 overflow-hidden bg-gradient-to-br from-[#1662FF] via-[#1C6FFF] to-[#237CFF] py-20 text-white"
       >
         {/* Subtle decorative curve & floating accents */}
         <svg

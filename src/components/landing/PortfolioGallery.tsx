@@ -37,7 +37,7 @@ export function PortfolioGallery({
       : items.filter((item) => item.category === activeCategory);
 
   return (
-    <section id="portfolio" className="bg-white pb-20 pt-4">
+    <section id="portfolio" className="scroll-mt-20 bg-white pb-20 pt-4">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-slate-100 pb-3 sm:gap-7">

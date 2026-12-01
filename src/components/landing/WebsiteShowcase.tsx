@@ -87,7 +87,7 @@ export function WebsiteShowcase({
   const mobileArrowsHidden = websites.length <= 1 ? "hidden" : "";
 
   return (
-    <section id="websites" className="overflow-hidden bg-[#F8FAFF] py-16 md:py-20">
+    <section id="websites" className="scroll-mt-20 overflow-hidden bg-[#F8FAFF] py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold text-[#0C1844] sm:text-3xl lg:text-4xl">
