@@ -71,6 +71,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   websitesHeading: "Websites We've Built",
   websitesSubheading:
     "Explore our custom-designed, high-converting websites and click Live Preview to test them in action.",
+  websitesPosition: "before_portfolio",
 };
 
 export const DEFAULT_SLIDES: Omit<ShowcaseSlide, "id">[] = [

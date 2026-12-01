@@ -70,6 +70,7 @@ const settingsPatchSchema = z
     websitesEnabled: z.boolean(),
     websitesHeading: z.string().min(1).max(160),
     websitesSubheading: z.string().max(240),
+    websitesPosition: z.enum(["before_services", "before_portfolio", "after_portfolio"]),
   })
   .partial();
 

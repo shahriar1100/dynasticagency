@@ -118,7 +118,7 @@ export function WebsitesPanel({
           </label>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
           <input
             type="text"
             value={settings.websitesHeading}
@@ -137,6 +137,23 @@ export function WebsitesPanel({
             placeholder="Section Subheading"
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1D63FF]"
           />
+          <select
+            value={settings.websitesPosition}
+            onChange={(e) =>
+              onSettingsChange({
+                ...settings,
+                websitesPosition: e.target.value as
+                  | "before_services"
+                  | "before_portfolio"
+                  | "after_portfolio",
+              })
+            }
+            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold outline-none focus:border-[#1D63FF]"
+          >
+            <option value="before_portfolio">Position: After Stats / Before Portfolio</option>
+            <option value="before_services">Position: After About / Before Services</option>
+            <option value="after_portfolio">Position: After Portfolio / Before Team</option>
+          </select>
         </div>
         <button
           type="button"
@@ -145,6 +162,7 @@ export function WebsitesPanel({
               websitesEnabled: settings.websitesEnabled,
               websitesHeading: settings.websitesHeading,
               websitesSubheading: settings.websitesSubheading,
+              websitesPosition: settings.websitesPosition,
             })
           }
           className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#1D63FF] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"

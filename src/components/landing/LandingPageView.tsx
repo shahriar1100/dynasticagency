@@ -30,6 +30,16 @@ export function LandingPageView({ data }: LandingPageViewProps) {
     { label: "Team", href: "#team" },
   ];
 
+  const websitesSection = (
+    <WebsiteShowcase
+      enabled={settings.websitesEnabled}
+      heading={settings.websitesHeading}
+      subheading={settings.websitesSubheading}
+      websites={websites}
+      trackingEnabled={settings.trackingEnabled}
+    />
+  );
+
   return (
     <div id="home" className="min-h-screen overflow-x-hidden bg-white text-[#0C1844]">
       <TrackingScripts
@@ -276,6 +286,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         </div>
       </section>
 
+      {settings.websitesPosition === "before_services" && websitesSection}
+
       {/* 5. Services We Provide (Deep Navy Grid) */}
       <section
         id="services"
@@ -337,6 +349,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       {/* 6. Stats Counter Section */}
       <StatsSection stats={stats} />
 
+      {settings.websitesPosition === "before_portfolio" && websitesSection}
+
       {/* 7. Portfolio Proof Gallery with Filter Tabs */}
       <PortfolioGallery
         categories={settings.portfolioCategories}
@@ -344,14 +358,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         trackingEnabled={settings.trackingEnabled}
       />
 
-      {/* 7.5 Built Websites Live Preview Showcase */}
-      <WebsiteShowcase
-        enabled={settings.websitesEnabled}
-        heading={settings.websitesHeading}
-        subheading={settings.websitesSubheading}
-        websites={websites}
-        trackingEnabled={settings.trackingEnabled}
-      />
+      {settings.websitesPosition === "after_portfolio" && websitesSection}
 
       {/* 8. Meet The Team Members (Vibrant Blue Section) */}
       <section

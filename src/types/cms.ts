@@ -55,6 +55,7 @@ export interface SiteSettings {
   websitesEnabled: boolean;
   websitesHeading: string;
   websitesSubheading: string;
+  websitesPosition: "before_services" | "before_portfolio" | "after_portfolio";
 }
 
 export interface WebsiteShowcaseItem {
