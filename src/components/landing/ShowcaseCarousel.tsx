@@ -52,7 +52,7 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
         </h2>
 
         <div
-          className="relative mt-8 sm:mt-10 sm:px-6 lg:px-5"
+          className="relative mt-8 sm:mt-10 md:px-6 lg:px-5"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
@@ -60,16 +60,16 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
             type="button"
             onClick={handlePrev}
             aria-label="Previous project"
-            className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white sm:left-0"
+            className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white md:left-0"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleSlides.map((slide, idx) => {
               const visibilityClass =
                 idx === 1
-                  ? "hidden sm:block"
+                  ? "hidden md:block"
                   : idx === 2
                     ? "hidden lg:block"
                     : "block";
@@ -102,7 +102,7 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
             type="button"
             onClick={handleNext}
             aria-label="Next project"
-            className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white sm:right-0"
+            className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white md:right-0"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
