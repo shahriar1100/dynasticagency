@@ -335,7 +335,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 }
 
+const LANDING_CACHE_TTL_MS = 10_000;
+let landingCache: { data: LandingPageData; expiresAt: number } | null = null;
+let lastKnownGoodLanding: LandingPageData | null = null;
+let landingInFlight: Promise<LandingPageData> | null = null;
+
+function invalidateLandingCache() {
+  landingCache = null;
+}
+
 export async function updateSiteSettings(partial: Partial<SiteSettings>): Promise<SiteSettings> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.updateSiteSettings(partial);
 
@@ -360,6 +370,7 @@ export async function listSlides(): Promise<ShowcaseSlide[]> {
 }
 
 export async function createSlide(input: Omit<ShowcaseSlide, "id">): Promise<ShowcaseSlide> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.createSlide(input);
 
@@ -372,6 +383,7 @@ export async function createSlide(input: Omit<ShowcaseSlide, "id">): Promise<Sho
 }
 
 export async function updateSlide(id: number, input: Partial<Omit<ShowcaseSlide, "id">>): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.updateSlide(id, input);
 
@@ -390,6 +402,7 @@ export async function updateSlide(id: number, input: Partial<Omit<ShowcaseSlide,
 }
 
 export async function deleteSlide(id: number): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.deleteSlide(id);
   const db = await ensureSqlDb();
@@ -420,6 +433,7 @@ export async function listServices(): Promise<ServiceItem[]> {
 }
 
 export async function createService(input: Omit<ServiceItem, "id">): Promise<ServiceItem> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.createService(input);
 
@@ -432,6 +446,7 @@ export async function createService(input: Omit<ServiceItem, "id">): Promise<Ser
 }
 
 export async function updateService(id: number, input: Partial<Omit<ServiceItem, "id">>): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.updateService(id, input);
 
@@ -458,6 +473,7 @@ export async function updateService(id: number, input: Partial<Omit<ServiceItem,
 }
 
 export async function deleteService(id: number): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.deleteService(id);
   const db = await ensureSqlDb();
@@ -488,6 +504,7 @@ export async function listStats(): Promise<StatItem[]> {
 }
 
 export async function replaceStats(stats: Omit<StatItem, "id">[]): Promise<StatItem[]> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.replaceStats(stats);
 
@@ -518,6 +535,7 @@ export async function listPortfolio(): Promise<PortfolioItem[]> {
 }
 
 export async function createPortfolioItem(input: Omit<PortfolioItem, "id">): Promise<PortfolioItem> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.createPortfolioItem(input);
 
@@ -533,6 +551,7 @@ export async function updatePortfolioItem(
   id: number,
   input: Partial<Omit<PortfolioItem, "id">>
 ): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.updatePortfolioItem(id, input);
 
@@ -557,6 +576,7 @@ export async function updatePortfolioItem(
 }
 
 export async function deletePortfolioItem(id: number): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.deletePortfolioItem(id);
   const db = await ensureSqlDb();
@@ -597,6 +617,7 @@ export async function listWebsites(): Promise<WebsiteShowcaseItem[]> {
 export async function createWebsiteProject(
   input: Omit<WebsiteShowcaseItem, "id">
 ): Promise<WebsiteShowcaseItem> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.createWebsiteProject(input);
 
@@ -612,6 +633,7 @@ export async function updateWebsiteProject(
   id: number,
   input: Partial<Omit<WebsiteShowcaseItem, "id">>
 ): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.updateWebsiteProject(id, input);
 
@@ -647,6 +669,7 @@ export async function updateWebsiteProject(
 }
 
 export async function deleteWebsiteProject(id: number): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.deleteWebsiteProject(id);
   const db = await ensureSqlDb();
@@ -675,6 +698,7 @@ export async function listTeam(): Promise<TeamMember[]> {
 }
 
 export async function createTeamMember(input: Omit<TeamMember, "id">): Promise<TeamMember> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.createTeamMember(input);
 
@@ -687,6 +711,7 @@ export async function createTeamMember(input: Omit<TeamMember, "id">): Promise<T
 }
 
 export async function updateTeamMember(id: number, input: Partial<Omit<TeamMember, "id">>): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.updateTeamMember(id, input);
 
@@ -706,6 +731,7 @@ export async function updateTeamMember(id: number, input: Partial<Omit<TeamMembe
 }
 
 export async function deleteTeamMember(id: number): Promise<void> {
+  invalidateLandingCache();
   const sb = getSupabaseRepo();
   if (sb) return sb.deleteTeamMember(id);
   const db = await ensureSqlDb();
@@ -917,22 +943,54 @@ export async function checkDbHealth(): Promise<{
   }
 }
 
+async function fetchFreshLandingPageData(): Promise<LandingPageData> {
+  const [settings, slides, services, stats, portfolio, websites, team] = await Promise.all([
+    getSiteSettings(),
+    listSlides(),
+    listServices(),
+    listStats(),
+    listPortfolio(),
+    listWebsites(),
+    listTeam(),
+  ]);
+  return { settings, slides, services, stats, portfolio, websites, team };
+}
+
 export async function getLandingPageData(): Promise<LandingPageData> {
-  try {
-    const [settings, slides, services, stats, portfolio, websites, team] = await Promise.all([
-      getSiteSettings(),
-      listSlides(),
-      listServices(),
-      listStats(),
-      listPortfolio(),
-      listWebsites(),
-      listTeam(),
-    ]);
-    return { settings, slides, services, stats, portfolio, websites, team };
-  } catch (err) {
-    console.error("[db] getLandingPageData failed, falling back to default content:", err);
-    return getDefaultLandingPageData();
+  if (landingCache && Date.now() < landingCache.expiresAt) {
+    return landingCache.data;
   }
+
+  if (landingInFlight) {
+    return landingInFlight;
+  }
+
+  landingInFlight = (async () => {
+    try {
+      const data = await fetchFreshLandingPageData();
+      lastKnownGoodLanding = data;
+      landingCache = { data, expiresAt: Date.now() + LANDING_CACHE_TTL_MS };
+      return data;
+    } catch (firstErr) {
+      try {
+        const retryData = await fetchFreshLandingPageData();
+        lastKnownGoodLanding = retryData;
+        landingCache = { data: retryData, expiresAt: Date.now() + LANDING_CACHE_TTL_MS };
+        return retryData;
+      } catch (retryErr) {
+        console.error(
+          "[db] getLandingPageData failed after retry:",
+          firstErr,
+          retryErr
+        );
+        return lastKnownGoodLanding ?? getDefaultLandingPageData();
+      }
+    } finally {
+      landingInFlight = null;
+    }
+  })();
+
+  return landingInFlight;
 }
 
 export async function getPublicLandingPageData(): Promise<LandingPageData> {
