@@ -6,7 +6,7 @@ export async function GET(
   context: { params: Promise<{ filename: string }> }
 ) {
   const { filename } = await context.params;
-  const file = readUploadedImage(filename);
+  const file = await readUploadedImage(filename);
   if (!file) {
     return new NextResponse("Not Found", { status: 404 });
   }

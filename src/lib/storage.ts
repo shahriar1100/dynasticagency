@@ -1,9 +1,6 @@
-import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminClient } from "@/lib/supabase";
 
-export const UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
 const BUCKET_NAME = process.env.SUPABASE_STORAGE_BUCKET || "media";
 
 const ALLOWED_MIME_TYPES = new Map<string, string>([
@@ -30,30 +27,15 @@ const ALLOWED_EXTENSIONS = new Set(Object.keys(EXT_TO_MIME));
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
 
-function normalizeSupabaseUrl(raw: string | undefined): string | null {
-  const trimmed = raw?.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.hostname === "supabase.com" && parsed.pathname.includes("/project/")) {
-      const match = parsed.pathname.match(/\/project\/([a-z0-9]+)/i);
-      if (match?.[1]) return `https://${match[1]}.supabase.co`;
-    }
-    return parsed.origin;
-  } catch {
-    return trimmed.replace(/\/+$/, "");
-  }
+function randomHex(byteCount: number): string {
+  const bytes = new Uint8Array(byteCount);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function getSupabaseClient(): SupabaseClient | null {
-  const url = normalizeSupabaseUrl(
-    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
-  );
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !serviceKey) return null;
-  return createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+function getFileExt(name: string): string {
+  const idx = name.lastIndexOf(".");
+  return idx >= 0 ? name.slice(idx).toLowerCase() : "";
 }
 
 let bucketReadyPromise: Promise<void> | null = null;
@@ -89,13 +71,13 @@ export async function checkStorageHealth(): Promise<{
   bucket?: string;
   error?: string;
 }> {
-  const supabase = getSupabaseClient();
+  const supabase = getSupabaseAdminClient();
   if (!supabase) {
-    if (process.env.VERCEL) {
+    if (process.env.VERCEL || process.env.CF_PAGES) {
       return {
         ok: false,
         driver: "local",
-        error: "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing on Vercel.",
+        error: "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing.",
       };
     }
     return { ok: true, driver: "local" };
@@ -121,7 +103,7 @@ export async function saveUploadedImage(file: File): Promise<{
   sizeBytes: number;
   url: string;
 }> {
-  const rawExt = path.extname(file.name).toLowerCase();
+  const rawExt = getFileExt(file.name);
   const ext =
     ALLOWED_MIME_TYPES.get(file.type.toLowerCase()) ??
     (ALLOWED_EXTENSIONS.has(rawExt) ? (rawExt === ".jpeg" ? ".jpg" : rawExt) : undefined);
@@ -139,21 +121,21 @@ export async function saveUploadedImage(file: File): Promise<{
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, "-")
       .slice(0, 32) || "image";
-  const filename = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}-${safeSlug}${ext}`;
+  const filename = `${Date.now()}-${randomHex(4)}-${safeSlug}${ext}`;
   const mimeType = file.type || EXT_TO_MIME[ext] || "application/octet-stream";
-  const buffer = Buffer.from(await file.arrayBuffer());
+  const bytes = new Uint8Array(await file.arrayBuffer());
 
   if (ext === ".svg") {
-    const svgText = buffer.toString("utf8");
+    const svgText = new TextDecoder().decode(bytes);
     if (/<script\b|<foreignObject\b|javascript:|on[a-z]+\s*=/i.test(svgText)) {
       throw new Error("SVG contains disallowed active content.");
     }
   }
 
-  const supabase = getSupabaseClient();
+  const supabase = getSupabaseAdminClient();
   if (supabase) {
     await ensurePublicBucket(supabase);
-    const { error } = await supabase.storage.from(BUCKET_NAME).upload(filename, buffer, {
+    const { error } = await supabase.storage.from(BUCKET_NAME).upload(filename, bytes, {
       contentType: mimeType,
       cacheControl: "31536000",
       upsert: false,
@@ -171,12 +153,15 @@ export async function saveUploadedImage(file: File): Promise<{
     };
   }
 
-  if (process.env.VERCEL) {
-    throw new Error("Supabase Storage env vars are missing on Vercel.");
+  if (process.env.VERCEL || process.env.CF_PAGES) {
+    throw new Error("Supabase Storage env vars are missing.");
   }
 
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-  fs.writeFileSync(path.join(UPLOAD_DIR, filename), buffer);
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const uploadDir = path.join(process.cwd(), "storage", "uploads");
+  fs.mkdirSync(uploadDir, { recursive: true });
+  fs.writeFileSync(path.join(uploadDir, filename), bytes);
 
   return {
     filename,
@@ -187,29 +172,42 @@ export async function saveUploadedImage(file: File): Promise<{
   };
 }
 
-export function readUploadedImage(filename: string): { buffer: Buffer; mimeType: string } | null {
+export async function readUploadedImage(
+  filename: string
+): Promise<{ buffer: Uint8Array; mimeType: string } | null> {
   if (!/^[a-zA-Z0-9._-]+$/.test(filename)) return null;
-  const fullPath = path.join(UPLOAD_DIR, filename);
-  if (!fs.existsSync(fullPath)) return null;
-
-  const ext = path.extname(filename).toLowerCase();
-  return {
-    buffer: fs.readFileSync(fullPath),
-    mimeType: EXT_TO_MIME[ext] ?? "application/octet-stream",
-  };
+  try {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const fullPath = path.join(process.cwd(), "storage", "uploads", filename);
+    if (!fs.existsSync(fullPath)) return null;
+    const ext = getFileExt(filename);
+    return {
+      buffer: fs.readFileSync(fullPath),
+      mimeType: EXT_TO_MIME[ext] ?? "application/octet-stream",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function removeUploadedImage(filename: string): Promise<void> {
   if (!/^[a-zA-Z0-9._-]+$/.test(filename)) return;
 
-  const supabase = getSupabaseClient();
+  const supabase = getSupabaseAdminClient();
   if (supabase) {
     await supabase.storage.from(BUCKET_NAME).remove([filename]);
     return;
   }
 
-  const fullPath = path.join(UPLOAD_DIR, filename);
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
+  try {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const fullPath = path.join(process.cwd(), "storage", "uploads", filename);
+    if (fs.existsSync(fullPath)) {
+      fs.unlinkSync(fullPath);
+    }
+  } catch {
+    // Ignore on read-only runtimes
   }
 }

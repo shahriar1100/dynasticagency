@@ -1,9 +1,12 @@
 node_modules/
 .next/
+.open-next/
+.wrangler/
 out/
 storage/
 .env
 .env.local
+.dev.vars
 *.db
 *.db-shm
 *.db-wal
