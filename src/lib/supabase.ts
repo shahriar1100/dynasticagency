@@ -15,6 +15,9 @@ export function normalizeSupabaseUrl(raw: string | undefined): string | null {
   }
 }
 
+let cachedClientKey: string | null = null;
+let cachedClient: SupabaseClient | null = null;
+
 export function getSupabaseAdminClient(): SupabaseClient | null {
   const url = normalizeSupabaseUrl(
     process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -22,7 +25,14 @@ export function getSupabaseAdminClient(): SupabaseClient | null {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) return null;
 
-  return createClient(url, serviceKey, {
+  const key = `${url}::${serviceKey}`;
+  if (cachedClient && cachedClientKey === key) {
+    return cachedClient;
+  }
+
+  cachedClientKey = key;
+  cachedClient = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  return cachedClient;
 }

@@ -21,6 +21,8 @@ export function ServiceIcon({ iconName, iconImageUrl, title }: ServiceIconProps)
       <img
         src={iconImageUrl}
         alt={title}
+        loading="lazy"
+        decoding="async"
         className="h-11 w-11 rounded-xl object-contain"
       />
     );

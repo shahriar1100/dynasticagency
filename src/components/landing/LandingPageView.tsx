@@ -78,6 +78,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
               <img
                 src={settings.logoUrl}
                 alt={settings.brandName}
+                decoding="async"
+                fetchPriority="high"
                 className="h-10 w-auto max-w-[180px] object-contain"
               />
             ) : null}
@@ -222,6 +224,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
               <img
                 src={settings.heroImageUrl}
                 alt={settings.heroTitle}
+                decoding="async"
+                fetchPriority="high"
                 className="relative z-10 max-h-[300px] w-auto object-contain drop-shadow-xl sm:max-h-[380px] lg:max-h-[430px]"
               />
             ) : null}
@@ -265,6 +269,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
               <img
                 src={settings.aboutImageUrl}
                 alt={settings.aboutHeading}
+                loading="lazy"
+                decoding="async"
                 className="relative z-10 max-h-[280px] w-auto rounded-2xl object-contain sm:max-h-[360px]"
               />
             ) : null}
@@ -423,6 +429,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                       <img
                         src={member.imageUrl}
                         alt={member.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     ) : null}
@@ -483,6 +491,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
               <img
                 src={settings.bottomCtaImageUrl}
                 alt="Performance Marketing Consultation"
+                loading="lazy"
+                decoding="async"
                 className="max-h-52 w-auto object-contain sm:max-h-64"
               />
             ) : null}

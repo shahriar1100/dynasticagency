@@ -89,6 +89,8 @@ export function ShowcaseCarousel({ heading, slides }: ShowcaseCarouselProps) {
                       <img
                         src={slide.imageUrl}
                         alt={slide.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     ) : null}

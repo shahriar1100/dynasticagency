@@ -305,9 +305,18 @@ async function seedSqlInitialData(db: DbAdapter): Promise<void> {
   }
 }
 
+let cachedSupabaseClient: ReturnType<typeof getSupabaseAdminClient> = null;
+let cachedSupabaseRepo: ReturnType<typeof createSupabaseDbRepo> | null = null;
+
 function getSupabaseRepo() {
   const client = getSupabaseAdminClient();
-  return client ? createSupabaseDbRepo(client) : null;
+  if (!client) return null;
+  if (cachedSupabaseRepo && cachedSupabaseClient === client) {
+    return cachedSupabaseRepo;
+  }
+  cachedSupabaseClient = client;
+  cachedSupabaseRepo = createSupabaseDbRepo(client);
+  return cachedSupabaseRepo;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

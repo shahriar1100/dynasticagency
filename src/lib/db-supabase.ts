@@ -28,101 +28,113 @@ function assertOk(error: { message: string } | null) {
 
 export function createSupabaseDbRepo(supabase: SupabaseClient) {
   let seeded = false;
+  let seedPromise: Promise<void> | null = null;
 
   async function ensureSeeded() {
     if (seeded) return;
+    if (seedPromise) return seedPromise;
 
-    const { data: settingsRow, error: sErr } = await supabase
-      .from("site_settings")
-      .select("key")
-      .eq("key", "main")
-      .maybeSingle();
-    assertOk(sErr);
+    seedPromise = (async () => {
+      const { data: settingsRow, error: sErr } = await supabase
+        .from("site_settings")
+        .select("key")
+        .eq("key", "main")
+        .maybeSingle();
+      assertOk(sErr);
 
-    if (!settingsRow) {
+      if (settingsRow) {
+        seeded = true;
+        return;
+      }
+
       const { error } = await supabase
         .from("site_settings")
         .upsert({ key: "main", value: JSON.stringify(DEFAULT_SETTINGS) }, { onConflict: "key" });
       assertOk(error);
-    }
 
-    const seedIfEmpty = async (
-      table: string,
-      rows: Record<string, unknown>[]
-    ) => {
-      const { count, error } = await supabase
-        .from(table)
-        .select("id", { count: "exact", head: true });
-      assertOk(error);
-      if ((count ?? 0) === 0 && rows.length > 0) {
-        const { error: insErr } = await supabase.from(table).insert(rows);
-        assertOk(insErr);
-      }
-    };
+      const seedIfEmpty = async (
+        table: string,
+        rows: Record<string, unknown>[]
+      ) => {
+        const { count, error } = await supabase
+          .from(table)
+          .select("id", { count: "exact", head: true });
+        assertOk(error);
+        if ((count ?? 0) === 0 && rows.length > 0) {
+          const { error: insErr } = await supabase.from(table).insert(rows);
+          assertOk(insErr);
+        }
+      };
 
-    await Promise.all([
-      seedIfEmpty(
-        "showcase_slides",
-        DEFAULT_SLIDES.map((s) => ({
-          title: s.title,
-          image_url: s.imageUrl,
-          sort_order: s.sortOrder,
-        }))
-      ),
-      seedIfEmpty(
-        "services",
-        DEFAULT_SERVICES.map((svc) => ({
-          title: svc.title,
-          description: svc.description,
-          icon_name: svc.iconName,
-          icon_image_url: svc.iconImageUrl,
-          sort_order: svc.sortOrder,
-        }))
-      ),
-      seedIfEmpty(
-        "stats",
-        DEFAULT_STATS.map((st) => ({
-          value: st.value,
-          label: st.label,
-          theme: st.theme,
-          icon_name: st.iconName,
-          sort_order: st.sortOrder,
-        }))
-      ),
-      seedIfEmpty(
-        "portfolio_items",
-        DEFAULT_PORTFOLIO.map((p) => ({
-          title: p.title,
-          category: p.category,
-          image_url: p.imageUrl,
-          sort_order: p.sortOrder,
-        }))
-      ),
-      seedIfEmpty(
-        "website_projects",
-        DEFAULT_WEBSITES.map((w) => ({
-          title: w.title,
-          category: w.category,
-          description: w.description,
-          thumbnail_url: w.thumbnailUrl,
-          live_url: w.liveUrl,
-          button_text: w.buttonText,
-          open_mode: w.openMode,
-          sort_order: w.sortOrder,
-        }))
-      ),
-      seedIfEmpty(
-        "team_members",
-        DEFAULT_TEAM.map((t) => ({
-          name: t.name,
-          role: t.role,
-          image_url: t.imageUrl,
-          sort_order: t.sortOrder,
-        }))
-      ),
-    ]);
+      await Promise.all([
+        seedIfEmpty(
+          "showcase_slides",
+          DEFAULT_SLIDES.map((s) => ({
+            title: s.title,
+            image_url: s.imageUrl,
+            sort_order: s.sortOrder,
+          }))
+        ),
+        seedIfEmpty(
+          "services",
+          DEFAULT_SERVICES.map((svc) => ({
+            title: svc.title,
+            description: svc.description,
+            icon_name: svc.iconName,
+            icon_image_url: svc.iconImageUrl,
+            sort_order: svc.sortOrder,
+          }))
+        ),
+        seedIfEmpty(
+          "stats",
+          DEFAULT_STATS.map((st) => ({
+            value: st.value,
+            label: st.label,
+            theme: st.theme,
+            icon_name: st.iconName,
+            sort_order: st.sortOrder,
+          }))
+        ),
+        seedIfEmpty(
+          "portfolio_items",
+          DEFAULT_PORTFOLIO.map((p) => ({
+            title: p.title,
+            category: p.category,
+            image_url: p.imageUrl,
+            sort_order: p.sortOrder,
+          }))
+        ),
+        seedIfEmpty(
+          "website_projects",
+          DEFAULT_WEBSITES.map((w) => ({
+            title: w.title,
+            category: w.category,
+            description: w.description,
+            thumbnail_url: w.thumbnailUrl,
+            live_url: w.liveUrl,
+            button_text: w.buttonText,
+            open_mode: w.openMode,
+            sort_order: w.sortOrder,
+          }))
+        ),
+        seedIfEmpty(
+          "team_members",
+          DEFAULT_TEAM.map((t) => ({
+            name: t.name,
+            role: t.role,
+            image_url: t.imageUrl,
+            sort_order: t.sortOrder,
+          }))
+        ),
+      ]);
 
-    seeded = true;
+      seeded = true;
+    })().catch((err) => {
+      seedPromise = null;
+      throw err;
+    });
+
+    return seedPromise;
   }
 
   return {
