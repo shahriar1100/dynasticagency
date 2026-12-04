@@ -351,6 +351,18 @@ export function createSupabaseDbRepo(supabase: SupabaseClient) {
       assertOk(error);
     },
 
+    async reorderPortfolioItems(orderedIds: number[]): Promise<void> {
+      await Promise.all(
+        orderedIds.map(async (id, index) => {
+          const { error } = await supabase
+            .from("portfolio_items")
+            .update({ sort_order: index + 1 })
+            .eq("id", id);
+          assertOk(error);
+        })
+      );
+    },
+
     async listWebsites(): Promise<WebsiteShowcaseItem[]> {
       await ensureSeeded();
       const { data, error } = await supabase

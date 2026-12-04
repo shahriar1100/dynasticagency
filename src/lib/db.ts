@@ -583,6 +583,17 @@ export async function deletePortfolioItem(id: number): Promise<void> {
   await db.run("DELETE FROM portfolio_items WHERE id = ?", [id]);
 }
 
+export async function reorderPortfolioItems(orderedIds: number[]): Promise<void> {
+  invalidateLandingCache();
+  const sb = getSupabaseRepo();
+  if (sb) return sb.reorderPortfolioItems(orderedIds);
+
+  const db = await ensureSqlDb();
+  for (let i = 0; i < orderedIds.length; i++) {
+    await db.run("UPDATE portfolio_items SET sort_order = ? WHERE id = ?", [i + 1, orderedIds[i]]);
+  }
+}
+
 export async function listWebsites(): Promise<WebsiteShowcaseItem[]> {
   const sb = getSupabaseRepo();
   if (sb) return sb.listWebsites();

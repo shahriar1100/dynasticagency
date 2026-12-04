@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, GripVertical, Plus, Save, Trash2 } from "lucide-react";
 import type {
   MediaAsset,
   NewsletterSubscriber,
@@ -548,10 +548,67 @@ export function PortfolioPanel({
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(settings.portfolioCategories[0] || "Digital Marketing");
   const [imageUrl, setImageUrl] = useState("");
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [dragOverId, setDragOverId] = useState<number | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
 
   const activeNewCategory = settings.portfolioCategories.includes(category)
     ? category
     : settings.portfolioCategories[0] || category;
+
+  async function persistPortfolioOrder(nextItems: PortfolioItem[]) {
+    const previous = items;
+    const normalized = nextItems.map((item, idx) => ({ ...item, sortOrder: idx + 1 }));
+    onItemsChange(normalized);
+    setSavingOrder(true);
+    try {
+      const res = await fetch("/api/admin/portfolio", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderedIds: normalized.map((i) => i.id) }),
+      });
+      if (res.ok) {
+        notify("Portfolio order updated.");
+      } else {
+        onItemsChange(previous);
+        notify("Failed to save portfolio order.");
+      }
+    } catch {
+      onItemsChange(previous);
+      notify("Network error while saving order.");
+    } finally {
+      setSavingOrder(false);
+    }
+  }
+
+  function movePortfolioByIndex(fromIndex: number, toIndex: number) {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= items.length ||
+      toIndex >= items.length
+    ) {
+      return;
+    }
+    const next = [...items];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    void persistPortfolioOrder(next);
+  }
+
+  function handleDropOnItem(targetId: number) {
+    if (draggedId === null || draggedId === targetId) {
+      setDraggedId(null);
+      setDragOverId(null);
+      return;
+    }
+    const fromIndex = items.findIndex((i) => i.id === draggedId);
+    const toIndex = items.findIndex((i) => i.id === targetId);
+    setDraggedId(null);
+    setDragOverId(null);
+    movePortfolioByIndex(fromIndex, toIndex);
+  }
 
   async function addCategory() {
     const clean = newCategory.trim();
@@ -707,9 +764,88 @@ export function PortfolioPanel({
         </button>
       </form>
 
+      <div className="flex items-center justify-between px-1">
+        <p className="text-xs font-semibold text-slate-500">
+          Drag cards (or use arrows) to change front-end gallery display order
+        </p>
+        {savingOrder && (
+          <span className="text-xs font-semibold text-[#1D63FF]">Saving order...</span>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {items.map((item) => (
-          <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        {items.map((item, idx) => {
+          const isDragging = draggedId === item.id;
+          const isDropTarget = dragOverId === item.id && draggedId !== item.id;
+
+          return (
+          <div
+            key={item.id}
+            draggable
+            onDragStart={(e) => {
+              const targetEl = e.target as HTMLElement | null;
+              if (targetEl?.closest("input, select, textarea, button, a")) {
+                e.preventDefault();
+                return;
+              }
+              setDraggedId(item.id);
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", String(item.id));
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "move";
+              if (dragOverId !== item.id) setDragOverId(item.id);
+            }}
+            onDragLeave={() => {
+              if (dragOverId === item.id) setDragOverId(null);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              handleDropOnItem(item.id);
+            }}
+            onDragEnd={() => {
+              setDraggedId(null);
+              setDragOverId(null);
+            }}
+            className={`rounded-2xl border bg-white p-4 shadow-sm transition ${
+              isDragging
+                ? "border-[#1D63FF] opacity-50 ring-2 ring-[#1D63FF]/30"
+                : isDropTarget
+                  ? "border-[#1D63FF] bg-blue-50/40 ring-2 ring-[#1D63FF]"
+                  : "border-slate-200"
+            }`}
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
+              <div className="flex cursor-grab items-center gap-1.5 text-xs font-bold text-slate-500 active:cursor-grabbing">
+                <GripVertical className="h-4 w-4 text-slate-400" />
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-[#0C1844]">
+                  #{idx + 1}
+                </span>
+                <span className="text-[11px] font-medium text-slate-400">Drag to reorder</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={idx === 0 || savingOrder}
+                  onClick={() => movePortfolioByIndex(idx, idx - 1)}
+                  aria-label="Move item earlier"
+                  className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-35"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={idx === items.length - 1 || savingOrder}
+                  onClick={() => movePortfolioByIndex(idx, idx + 1)}
+                  aria-label="Move item later"
+                  className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-35"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
@@ -772,7 +908,8 @@ export function PortfolioPanel({
               </button>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

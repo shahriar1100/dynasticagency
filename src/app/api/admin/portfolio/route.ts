@@ -6,6 +6,7 @@ import {
   createPortfolioItem,
   deletePortfolioItem,
   listPortfolio,
+  reorderPortfolioItems,
   updatePortfolioItem,
 } from "@/lib/db";
 
@@ -18,6 +19,10 @@ const portfolioCreateSchema = z.object({
 
 const portfolioUpdateSchema = portfolioCreateSchema.partial().extend({
   id: z.number().int().positive(),
+});
+
+const portfolioReorderSchema = z.object({
+  orderedIds: z.array(z.number().int().positive()).min(1).max(200),
 });
 
 export async function GET() {
@@ -47,6 +52,18 @@ export async function PUT(req: Request) {
 
   const { id, ...rest } = parsed.data;
   await updatePortfolioItem(id, rest);
+  revalidatePath("/");
+  return NextResponse.json({ items: await listPortfolio() });
+}
+
+export async function PATCH(req: Request) {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
+
+  const parsed = portfolioReorderSchema.safeParse(await req.json());
+  if (!parsed.success) return badRequest("Invalid portfolio order payload.");
+
+  await reorderPortfolioItems(parsed.data.orderedIds);
   revalidatePath("/");
   return NextResponse.json({ items: await listPortfolio() });
 }
