@@ -30,11 +30,22 @@ export function PortfolioGallery({
     }
   }
 
-  const filterTabs = ["All", ...categories];
+  const uniqueCategories = Array.from(
+    new Set(categories.map((c) => c.trim()).filter(Boolean))
+  );
+  const filterTabs = ["All", ...uniqueCategories];
+  const normalizedActive = activeCategory.trim().toLowerCase();
+  const hasActiveTab =
+    activeCategory === "All" ||
+    uniqueCategories.some((cat) => cat.toLowerCase() === normalizedActive);
+  const effectiveCategory = hasActiveTab ? activeCategory : "All";
+
   const filteredItems =
-    activeCategory === "All"
+    effectiveCategory === "All"
       ? items
-      : items.filter((item) => item.category === activeCategory);
+      : items.filter(
+          (item) => item.category.trim().toLowerCase() === effectiveCategory.trim().toLowerCase()
+        );
 
   return (
     <section id="portfolio" className="scroll-mt-20 bg-white pb-20 pt-4">
@@ -42,7 +53,7 @@ export function PortfolioGallery({
         {/* Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-slate-100 pb-3 sm:gap-7">
           {filterTabs.map((tab) => {
-            const isActive = activeCategory === tab;
+            const isActive = effectiveCategory === tab;
             return (
               <button
                 key={tab}

@@ -549,9 +549,18 @@ export function PortfolioPanel({
   const [category, setCategory] = useState(settings.portfolioCategories[0] || "Digital Marketing");
   const [imageUrl, setImageUrl] = useState("");
 
+  const activeNewCategory = settings.portfolioCategories.includes(category)
+    ? category
+    : settings.portfolioCategories[0] || category;
+
   async function addCategory() {
     const clean = newCategory.trim();
-    if (!clean || settings.portfolioCategories.includes(clean)) return;
+    if (
+      !clean ||
+      settings.portfolioCategories.some((c) => c.trim().toLowerCase() === clean.toLowerCase())
+    ) {
+      return;
+    }
     const updated = [...settings.portfolioCategories, clean];
     onSettingsChange({ ...settings, portfolioCategories: updated });
     await onSaveSettings({ portfolioCategories: updated });
@@ -567,18 +576,25 @@ export function PortfolioPanel({
 
   async function addPortfolio(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !imageUrl.trim()) return;
+    if (!title.trim() || !imageUrl.trim() || !activeNewCategory.trim()) return;
     const res = await fetch("/api/admin/portfolio", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, category, imageUrl, sortOrder: items.length + 1 }),
+      body: JSON.stringify({
+        title: title.trim(),
+        category: activeNewCategory.trim(),
+        imageUrl: imageUrl.trim(),
+        sortOrder: 1,
+      }),
     });
-    const data = (await res.json()) as { item?: PortfolioItem };
+    const data = (await res.json()) as { item?: PortfolioItem; error?: string };
     if (res.ok && data.item) {
       onItemsChange([data.item, ...items]);
       setTitle("");
       setImageUrl("");
       notify("Portfolio item added.");
+    } else {
+      notify(data.error || "Failed to add portfolio item.");
     }
   }
 
@@ -586,9 +602,18 @@ export function PortfolioPanel({
     const res = await fetch("/api/admin/portfolio", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(item),
+      body: JSON.stringify({
+        ...item,
+        title: item.title.trim(),
+        category: item.category.trim(),
+      }),
     });
-    if (res.ok) notify("Portfolio item updated.");
+    if (res.ok) {
+      notify("Portfolio item updated.");
+    } else {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      notify(data.error || "Failed to update portfolio item.");
+    }
   }
 
   async function removePortfolio(id: number) {
@@ -653,7 +678,7 @@ export function PortfolioPanel({
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1D63FF]"
           />
           <select
-            value={category}
+            value={activeNewCategory}
             onChange={(e) => setCategory(e.target.value)}
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1D63FF]"
           >
@@ -705,6 +730,11 @@ export function PortfolioPanel({
                 }
                 className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
               >
+                {!settings.portfolioCategories.includes(item.category) && (
+                  <option value={item.category}>
+                    {item.category} (Hidden — not in filter tabs)
+                  </option>
+                )}
                 {settings.portfolioCategories.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
